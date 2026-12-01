@@ -3,7 +3,7 @@
 import autocannon from 'autocannon';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:3000';
-const targets = ['/api/v1/health', '/api/v1/news?limit=20', '/api/v1/news?source=tass&limit=20', '/api/v1/game/leaderboard', '/'];
+const targets = ['/api/v1/health', '/api/v1/news?limit=20', '/api/v1/news?source=tass&limit=20', '/api/v1/game/leaderboard', '/api/v1/analytics', '/'];
 let failed = false;
 
 console.log('path | requests | errors | non-2xx | median ms | 99th ms');
