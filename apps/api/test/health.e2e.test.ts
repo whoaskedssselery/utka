@@ -53,6 +53,26 @@ describe('API basics', () => {
     expect(res.body).toMatchObject({ status: 404, title: 'Not Found' });
   });
 
+  it('treats a malformed JSON body as the client mistake it is', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/health')
+      .set('content-type', 'application/json')
+      .send('{broken');
+
+    expect(res.status).toBe(400);
+    expect(res.headers['content-type']).toContain('application/problem+json');
+  });
+
+  it('rejects an oversized body with 413', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/health')
+      .set('content-type', 'application/json')
+      .send(JSON.stringify({ text: 'x'.repeat(200_000) }));
+
+    expect(res.status).toBe(413);
+    expect(res.headers['content-type']).toContain('application/problem+json');
+  });
+
   it('sets security headers', async () => {
     const res = await request(app.getHttpServer()).get('/api/v1/nope');
 
