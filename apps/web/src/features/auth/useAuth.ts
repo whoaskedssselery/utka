@@ -25,6 +25,7 @@ export function useSignIn(mode: 'login' | 'register') {
     onSuccess: (user) => {
       // nothing cached for the previous visitor may survive
       client.removeQueries({ queryKey: ['favorites'] });
+      client.removeQueries({ queryKey: ['game'] });
       client.setQueryData(['me'], user);
     },
   });
@@ -36,6 +37,7 @@ export function useSignOut() {
     mutationFn: () => apiVoid('/auth/logout', { method: 'POST' }),
     onSuccess: () => {
       client.removeQueries({ queryKey: ['favorites'] });
+      client.removeQueries({ queryKey: ['game'] });
       client.setQueryData(['me'], null);
     },
   });

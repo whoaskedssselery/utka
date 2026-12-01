@@ -3,8 +3,9 @@ import { newsQuerySchema } from '@utka/shared';
 import { RootLayout } from '@/layout/RootLayout';
 import { FavoritesPage } from '@/pages/FavoritesPage';
 import { FeedPage } from '@/pages/FeedPage';
+import { GamePage } from '@/pages/GamePage';
+import { LeaderboardPage } from '@/pages/LeaderboardPage';
 import { LoginPage } from '@/pages/LoginPage';
-import { SoonPage } from '@/pages/SoonPage';
 
 const rootRoute = createRootRoute({
   component: RootLayout,
@@ -34,16 +35,8 @@ const routeTree = rootRoute.addChildren([
   }),
   createRoute({ getParentRoute: () => rootRoute, path: '/favorites', component: FavoritesPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/login', component: LoginPage }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: '/game',
-    component: () => <SoonPage title="Игра" text="Игровые режимы пока в разработке." />,
-  }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: '/leaderboard',
-    component: () => <SoonPage title="Лидеры" text="Таблица появится вместе с игрой." />,
-  }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/game', component: GamePage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/leaderboard', component: LeaderboardPage }),
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
