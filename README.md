@@ -64,7 +64,7 @@ npm run typecheck
 
 ## Документы
 
-Готовые файлы по заданию лежат в [docs/reports](docs/reports). Тексты — в `docs/reports/src`; после правок пересоберите:
+Файлы по заданию разложены по неделям в [docs/reports](docs/reports). Тексты — в `docs/reports/src`; после правок пересоберите:
 
 ```powershell
 npm run docs

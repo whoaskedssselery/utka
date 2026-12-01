@@ -1,6 +1,6 @@
-// Builds docs/reports/*.docx from docs/reports/src/*.md: npm run docs
+// Builds docs/reports/Неделя_N/ from docs/reports/src/*.md: npm run docs
 // Supported Markdown: headings, paragraphs, lists, tables, images, code blocks, **bold**, `code`.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import {
   AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, LevelFormat, Packer, PageBreak,
@@ -9,6 +9,14 @@ import {
 
 const SRC = 'docs/reports/src';
 const OUT = 'docs/reports';
+// what is handed in each week
+const WEEKS = {
+  1: ['ТЗ', 'API_документация', 'Тест-кейсы_и_баги', 'Недельный_отчет_1'],
+  2: ['Test_Plan', 'Deploy_Guide', 'CI_CD_Report', 'Monitoring_Report', 'Отчет_по_тестированию', 'Недельный_отчет_2'],
+  3: ['Analytics_Report', 'Отчет_по_улучшениям', 'Недельный_отчет_3'],
+  4: ['User_Guide', 'Отчет_по_безопасности', 'Недельный_отчет_4'],
+};
+const weekDir = (week) => join(OUT, `Неделя_${week}`);
 const WIDTH = 9355; // A4 with a 30 mm left and 15 mm right margin, in twips
 const FONT = 'Times New Roman';
 
@@ -113,7 +121,7 @@ const style = (id, size, paragraph, font) => ({
   id, name: id, basedOn: 'Normal', run: { size, ...(font && { font }) }, paragraph,
 });
 
-mkdirSync(OUT, { recursive: true });
+Object.keys(WEEKS).forEach((week) => mkdirSync(weekDir(week), { recursive: true }));
 for (const name of readdirSync(SRC).filter((f) => f.endsWith('.md'))) {
   const file = join(SRC, name);
   const markdown = readFileSync(file, 'utf8');
@@ -152,7 +160,19 @@ for (const name of readdirSync(SRC).filter((f) => f.endsWith('.md'))) {
       children: [...cover, ...convert(markdown, dirname(file))],
     }],
   });
-  const target = join(OUT, name.replace(/\.md$/, '.docx'));
+  const title = name.replace(/\.md$/, '');
+  const week = Object.keys(WEEKS).find((n) => WEEKS[n].includes(title));
+  if (!week) throw new Error(`${name} belongs to no week`);
+  const target = join(weekDir(week), `${title}.docx`);
   writeFileSync(target, await Packer.toBuffer(doc));
   console.log(target);
 }
+
+// files the assignment asks for besides the documents
+const copy = (from, to) => {
+  mkdirSync(dirname(to), { recursive: true });
+  copyFileSync(from, to);
+};
+for (const shot of readdirSync('docs/screenshots')) copy(join('docs/screenshots', shot), join(weekDir(1), 'Скриншоты', shot));
+copy('.github/workflows/ci.yml', join(weekDir(2), 'ci.yml'));
+copy('.github/workflows/deploy.yml', join(weekDir(2), 'deploy.yml'));

@@ -1,0 +1,12 @@
+[Nest] 35324  - 01.12.2026, 15:45:25     LOG [NestFactory] Starting Nest application...
+[Nest] 35324  - 01.12.2026, 15:45:25     LOG [NestApplication] Nest application successfully started +14ms
+[Nest] 35324  - 01.12.2026, 15:45:27     LOG [IngestService] Collected 10 new items, 0 feeds failed
+[Nest] 35324  - 01.12.2026, 15:45:27     LOG [HTTP] GET /api/v1/health 200 6ms
+[Nest] 35324  - 01.12.2026, 15:45:27     LOG [HTTP] GET /api/v1/news 200 15ms
+[Nest] 35324  - 01.12.2026, 15:45:27     LOG [HTTP] GET /api/v1/news 200 6ms
+[Nest] 35324  - 01.12.2026, 15:45:27     LOG [HTTP] GET /api/v1/game/leaderboard 200 6ms
+[Nest] 35324  - 01.12.2026, 15:45:28     LOG [HTTP] GET /api/v1/analytics 200 33ms
+[Nest] 35324  - 01.12.2026, 15:45:28     LOG [HTTP] GET /api/v1/news/00000000-0000-4000-8000-000000000000 404 4ms
+[Nest] 35324  - 01.12.2026, 15:45:28     LOG [HTTP] GET /api/v1/auth/me 401 1ms
+[Nest] 35324  - 01.12.2026, 15:45:28    WARN [AuthService] Failed login for "nobody"
+[Nest] 35324  - 01.12.2026, 15:45:28     LOG [HTTP] POST /api/v1/auth/login 401 239ms

@@ -1,4 +1,6 @@
 // Builds the defence presentation: npm run slides
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import pptxgen from 'pptxgenjs';
 
 const INK = '1B1914';
@@ -7,6 +9,7 @@ const GREY = '5C574C';
 const HEAD = 'Georgia';
 const BODY = 'Calibri';
 const SHOTS = 'docs/screenshots';
+const OUT = 'docs/reports/Неделя_4/Презентация.pptx';
 
 const pptx = new pptxgen();
 pptx.layout = 'LAYOUT_16x9'; // 10 x 5.625 in
@@ -38,7 +41,7 @@ let s = slide('Что умеет');
 bullets(s, [
   'Лента из шести источников, фильтры и поиск',
   'Избранное и вход без почты',
-  'Игра: источник, рубрика, правда или фейк',
+  'Игра: закончи заголовок, рубрика, правда или фейк',
   'Очки, серии и таблица лидеров',
   'Страница со статистикой без имён',
 ], { x: 0.5, y: 1.5, w: 4.1, h: 3.6 });
@@ -85,5 +88,6 @@ bullets(s, [
 ], { x: 0.5, y: 1.55, w: 5.9, h: 3.6 });
 shot(s, '08-game-mobile.png', 7.4, 1.35, 1.8, 812 / 375);
 
-await pptx.writeFile({ fileName: 'docs/reports/Презентация.pptx' });
-console.log('docs/reports/Презентация.pptx');
+mkdirSync(dirname(OUT), { recursive: true });
+await pptx.writeFile({ fileName: OUT });
+console.log(OUT);
