@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import { SOURCES, type Source } from '@utka/shared';
+import { Cache } from '../common/cache.js';
 import { ENV, type Env } from '../env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { FETCH_FEED, type FetchFeed } from './feeds.js';
@@ -17,6 +18,7 @@ export class IngestService {
   constructor(
     private readonly prisma: PrismaService,
     @Inject(FETCH_FEED) private readonly fetchFeed: FetchFeed,
+    private readonly cache?: Cache,
   ) {}
 
   /** Collects every feed; one broken source does not stop the others. */
@@ -37,6 +39,7 @@ export class IngestService {
       }),
     );
 
+    if (result.added) this.cache?.clear();
     this.logger.log(`Collected ${result.added} new items, ${result.failed.length} feeds failed`);
     return result;
   }

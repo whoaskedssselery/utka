@@ -37,3 +37,18 @@ export class AuthGuard implements CanActivate {
 export const UserId = createParamDecorator(
   (_: unknown, context: ExecutionContext) => context.switchToHttp().getRequest<SessionRequest>().userId!,
 );
+
+/** Never refuses: it only notes who the visitor is when the session is valid. */
+@Injectable()
+export class OptionalAuthGuard implements CanActivate {
+  constructor(private readonly auth: AuthGuard) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    await this.auth.canActivate(context).catch(() => false);
+    return true;
+  }
+}
+
+export const MaybeUserId = createParamDecorator(
+  (_: unknown, context: ExecutionContext) => context.switchToHttp().getRequest<SessionRequest>().userId ?? null,
+);

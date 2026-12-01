@@ -4,7 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { ENV, type Env } from '../env.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
-import { AuthGuard, SESSION_SECONDS } from './session.js';
+import { AuthGuard, OptionalAuthGuard, SESSION_SECONDS } from './session.js';
 
 /** Global so other modules can protect their routes with AuthGuard. */
 @Global()
@@ -20,7 +20,7 @@ import { AuthGuard, SESSION_SECONDS } from './session.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthGuard],
-  exports: [AuthGuard, JwtModule],
+  providers: [AuthService, AuthGuard, OptionalAuthGuard],
+  exports: [AuthGuard, OptionalAuthGuard, JwtModule, ThrottlerModule],
 })
 export class AuthModule {}

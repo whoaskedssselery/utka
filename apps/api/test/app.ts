@@ -12,6 +12,8 @@ export const testEnv = parseEnv({
   INGEST_INTERVAL_MINUTES: '0',
   JWT_SECRET: 'test-secret-that-is-long-enough-000',
   AUTH_RATE_LIMIT: '1000',
+  // tests change the database behind the API's back
+  CACHE_SECONDS: '0',
 });
 
 /** The real application on the test database, with all tables emptied. */
@@ -24,7 +26,7 @@ export async function startTestApp(overrides: Partial<Env> = {}) {
   await app.init();
 
   const prisma = app.get(PrismaService);
-  await prisma.$executeRaw`TRUNCATE users, news, favorites, answers CASCADE`;
+  await prisma.$executeRaw`TRUNCATE users, news, favorites, answers, reads CASCADE`;
 
   return { app, prisma, http: () => app.getHttpServer() };
 }

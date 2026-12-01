@@ -42,6 +42,7 @@ model User {
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   favorites    Favorite[]
   answers      Answer[]
+  reads        Read[]
 
   @@map("users")
 }
@@ -59,6 +60,7 @@ model News {
   createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   favorites      Favorite[]
   answers        Answer[]
+  reads          Read[]
 
   @@index([publishedAt, id])
   @@index([source, publishedAt])
@@ -96,4 +98,18 @@ model Answer {
   @@unique([userId, newsId, mode])
   @@index([userId, mode, answeredAt])
   @@map("answers")
+}
+
+/// What gets read. Guests are recorded without a user.
+model Read {
+  id        String   @id @default(uuid()) @db.Uuid
+  newsId    String   @map("news_id") @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  news      News     @relation(fields: [newsId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([newsId])
+  @@index([createdAt])
+  @@map("reads")
 }

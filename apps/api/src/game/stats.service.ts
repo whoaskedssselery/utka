@@ -1,12 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import type { Leaderboard, LeaderboardQuery, Stats } from '@utka/shared';
+import { Cache } from '../common/cache.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 /** Scores are not stored: they are counted from the answers. */
 @Injectable()
 export class StatsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: Cache,
+  ) {}
 
   async forUser(userId: string): Promise<Stats> {
     // A run of correct answers shares the number of mistakes made before it ("gaps and islands").
@@ -31,7 +35,11 @@ export class StatsService {
     return row!;
   }
 
-  async leaderboard({ mode, limit }: LeaderboardQuery): Promise<Leaderboard> {
+  leaderboard(query: LeaderboardQuery): Promise<Leaderboard> {
+    return this.cache.get(`leaderboard:${JSON.stringify(query)}`, () => this.count(query));
+  }
+
+  private async count({ mode, limit }: LeaderboardQuery): Promise<Leaderboard> {
     const onlyMode = mode ? Prisma.sql`AND a.mode = ${mode}::"GameMode"` : Prisma.empty;
     const items = await this.prisma.$queryRaw<Leaderboard['items']>`
       SELECT u.username,

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { NewsItem, NewsPage, NewsQuery } from '@utka/shared';
+import { Cache } from '../common/cache.js';
 import { decodeCursor, encodeCursor } from '../common/cursor.js';
 import type { News } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -11,14 +12,29 @@ export function toNewsItem(news: News): NewsItem {
 
 @Injectable()
 export class NewsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: Cache,
+  ) {}
 
-  async list({ source, category, cursor, limit }: NewsQuery): Promise<NewsPage> {
+  list(query: NewsQuery): Promise<NewsPage> {
+    return this.cache.get(`news:${JSON.stringify(query)}`, () => this.load(query));
+  }
+
+  /** Remembers that a news item was opened; userId is null for a guest. */
+  async markRead(newsId: string, userId: string | null): Promise<void> {
+    await this.get(newsId);
+    await this.prisma.read.create({ data: { newsId, userId } });
+  }
+
+  private async load({ source, category, q, cursor, limit }: NewsQuery): Promise<NewsPage> {
     const after = cursor ? decodeCursor(cursor) : null;
     const rows = await this.prisma.news.findMany({
       where: {
         ...(source && { source }),
         ...(category && { category }),
+        // % and _ are wildcards for the database, here they are ordinary characters
+        ...(q && { title: { contains: q.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' as const } }),
         ...(after && {
           OR: [{ publishedAt: { lt: after.at } }, { publishedAt: after.at, id: { lt: after.id } }],
         }),

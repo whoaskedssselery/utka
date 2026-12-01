@@ -8,6 +8,8 @@ const envSchema = z.object({
   JWT_SECRET: z
     .string({ error: 'JWT_SECRET is required' })
     .min(32, 'JWT_SECRET must be at least 32 characters'),
+  /** How long public lists are cached; 0 switches the cache off */
+  CACHE_SECONDS: z.coerce.number().int().min(0).default(30),
   /** Sign-in and sign-up attempts per minute from one address */
   AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
   /** production: the cookie is sent over HTTPS only and the proxy address is trusted */

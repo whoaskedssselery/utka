@@ -4,6 +4,7 @@ import { Module, type DynamicModule } from '@nestjs/common';
 import { APP_PIPE } from '@nestjs/core';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { ZodValidationPipe } from 'nestjs-zod';
+import { AnalyticsModule } from './analytics/analytics.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CoreModule } from './core.module.js';
 import type { Env } from './env.js';
@@ -30,6 +31,7 @@ export class AppModule {
         NewsModule,
         FavoritesModule,
         GameModule,
+        AnalyticsModule,
         ...(serveWeb ? [ServeStaticModule.forRoot({ rootPath: webRoot!, exclude: ['/api{/*path}'] })] : []),
       ],
       controllers: [HealthController],

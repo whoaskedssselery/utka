@@ -35,6 +35,8 @@ export const pageQuerySchema = z.object({
 export type PageQuery = z.infer<typeof pageQuerySchema>;
 
 export const newsQuerySchema = pageQuerySchema.extend({
+  /** words looked for in the title */
+  q: z.string().trim().max(100).optional(),
   source: z.enum(SOURCES).optional(),
   category: z.enum(CATEGORIES).optional(),
 });
@@ -145,3 +147,15 @@ export const leaderboardSchema = z.object({
   items: z.array(z.object({ username: z.string(), score: z.number().int(), answered: z.number().int() })),
 });
 export type Leaderboard = z.infer<typeof leaderboardSchema>;
+
+const count = z.number().int();
+
+/** Totals only: nothing here points at a particular person. */
+export const analyticsSchema = z.object({
+  totals: z.object({ news: count, users: count, favorites: count, reads: count, answers: count }),
+  bySource: z.array(z.object({ source: z.enum(SOURCES), news: count, reads: count })),
+  byCategory: z.array(z.object({ category: z.enum(CATEGORIES), news: count, reads: count })),
+  topRead: z.array(z.object({ news: newsItemSchema, reads: count })),
+  accuracy: z.array(z.object({ mode: z.enum(GAME_MODES), answered: count, correct: count })),
+});
+export type Analytics = z.infer<typeof analyticsSchema>;

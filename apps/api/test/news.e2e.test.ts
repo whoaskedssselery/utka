@@ -74,6 +74,6 @@ describe('news API', () => {
     const res = await request(ctx.http()).get('/api/docs-json');
     const names = res.body.paths['/api/v1/news'].get.parameters.map((p: { name: string }) => p.name);
 
-    expect(names.sort()).toEqual(['category', 'cursor', 'limit', 'source']);
+    expect(names.sort()).toEqual(['category', 'cursor', 'limit', 'q', 'source']);
   });
 });
