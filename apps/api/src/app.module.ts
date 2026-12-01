@@ -9,6 +9,7 @@ import { CoreModule } from './core.module.js';
 import type { Env } from './env.js';
 import { HealthController } from './health/health.controller.js';
 import { FavoritesModule } from './favorites/favorites.module.js';
+import { GameModule } from './game/game.module.js';
 import { NewsModule } from './news/news.module.js';
 
 interface AppModuleOptions {
@@ -28,6 +29,7 @@ export class AppModule {
         AuthModule,
         NewsModule,
         FavoritesModule,
+        GameModule,
         ...(serveWeb ? [ServeStaticModule.forRoot({ rootPath: webRoot!, exclude: ['/api{/*path}'] })] : []),
       ],
       controllers: [HealthController],

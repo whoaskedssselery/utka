@@ -99,3 +99,49 @@ export type User = z.infer<typeof userSchema>;
 
 export const favoriteIdsSchema = z.object({ ids: z.array(z.uuid()) });
 export type FavoriteIds = z.infer<typeof favoriteIdsSchema>;
+
+export const MODE_NAMES: Record<GameMode, string> = {
+  source: 'Угадай источник',
+  category: 'Угадай рубрику',
+  fake: 'Правда или фейк',
+};
+
+export const questionRequestSchema = z.object({ mode: z.enum(GAME_MODES) });
+
+export const questionSchema = z.object({
+  id: z.uuid(),
+  mode: z.enum(GAME_MODES),
+  title: z.string(),
+  /** source codes, category codes, or 'real' and 'fake' */
+  options: z.array(z.string()),
+});
+export type Question = z.infer<typeof questionSchema>;
+
+export const answerRequestSchema = z.object({ answer: z.string().min(1).max(20) });
+
+export const statsSchema = z.object({
+  score: z.number().int(),
+  answered: z.number().int(),
+  streak: z.number().int(),
+  bestStreak: z.number().int(),
+});
+export type Stats = z.infer<typeof statsSchema>;
+
+export const answerResultSchema = z.object({
+  correct: z.boolean(),
+  correctAnswer: z.string(),
+  news: newsItemSchema,
+  stats: statsSchema,
+});
+export type AnswerResult = z.infer<typeof answerResultSchema>;
+
+export const leaderboardQuerySchema = z.object({
+  mode: z.enum(GAME_MODES).optional(),
+  limit: z.coerce.number().int().min(1).max(PAGE_LIMIT.max).default(PAGE_LIMIT.default),
+});
+export type LeaderboardQuery = z.infer<typeof leaderboardQuerySchema>;
+
+export const leaderboardSchema = z.object({
+  items: z.array(z.object({ username: z.string(), score: z.number().int(), answered: z.number().int() })),
+});
+export type Leaderboard = z.infer<typeof leaderboardSchema>;
