@@ -21,12 +21,12 @@ describe('game page', () => {
     mockApi({
       ...base,
       'POST /game/questions': () => ({
-        body: { id, mode: 'source', title: `Заголовок ${++asked}`, options: ['tass', 'rbc', 'habr', 'lenta'] },
+        body: { id, mode: 'ending', title: `Заголовок ${++asked}`, options: ['за газон', 'за парковку', 'за унитазы'] },
       }),
       [`POST /game/questions/${id}/answer`]: {
         body: {
           correct: false,
-          correctAnswer: 'tass',
+          correctAnswer: 'за парковку',
           news: newsItem(1),
           stats: { score: 0, answered: 1, streak: 0, bestStreak: 0 },
         },
@@ -34,11 +34,11 @@ describe('game page', () => {
     });
     renderApp('/game');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'РБК' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'за газон' }));
 
-    expect((await screen.findByRole('status')).textContent).toContain('Мимо. Это ТАСС.');
+    expect((await screen.findByRole('status')).textContent).toContain('Мимо. Настоящий конец: «за парковку».');
     expect(screen.getByRole('link', { name: 'Новость 1' }).getAttribute('href')).toBe('https://example.com/1');
-    expect((screen.getByRole('button', { name: 'ТАСС' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'за парковку' }) as HTMLButtonElement).disabled).toBe(true);
     expect(document.activeElement?.textContent).toBe('Следующий вопрос');
 
     await userEvent.click(screen.getByRole('button', { name: 'Следующий вопрос' }));

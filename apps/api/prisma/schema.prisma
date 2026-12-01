@@ -30,7 +30,9 @@ enum Category {
 }
 
 enum GameMode {
+  /// retired: kept only because old answers refer to it
   source
+  ending
   category
   fake
 }

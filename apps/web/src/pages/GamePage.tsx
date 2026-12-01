@@ -14,7 +14,7 @@ function Score() {
 }
 
 function Game() {
-  const [mode, setMode] = useState<GameMode>('source');
+  const [mode, setMode] = useState<GameMode>('ending');
 
   return (
     <>

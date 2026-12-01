@@ -11,14 +11,14 @@ describe('game API', () => {
     return agent;
   };
   type Agent = Awaited<ReturnType<typeof signUp>>;
-  const ask = (agent: Agent, mode = 'source') => agent.post('/api/v1/game/questions').send({ mode });
+  const ask = (agent: Agent, mode = 'category') => agent.post('/api/v1/game/questions').send({ mode });
   const reply = (agent: Agent, id: string, answer: string) =>
     agent.post(`/api/v1/game/questions/${id}/answer`).send({ answer });
 
-  /** Every seeded item is from TASS, so 'tass' is right and any other option is wrong. */
+  /** Every seeded item is about the economy, so 'economy' is right and any other option is wrong. */
   const play = async (agent: Agent, right: boolean) => {
     const q = (await ask(agent).expect(200)).body;
-    const answer = right ? 'tass' : q.options.find((o: string) => o !== 'tass');
+    const answer = right ? 'economy' : q.options.find((o: string) => o !== 'economy');
     return (await reply(agent, q.id, answer).expect(200)).body;
   };
 
@@ -37,7 +37,7 @@ describe('game API', () => {
   afterAll(async () => ctx.app.close());
 
   it('requires a session to play', async () => {
-    await request(ctx.http()).post('/api/v1/game/questions').send({ mode: 'source' }).expect(401);
+    await request(ctx.http()).post('/api/v1/game/questions').send({ mode: 'category' }).expect(401);
     await request(ctx.http()).get('/api/v1/game/stats').expect(401);
   });
 
@@ -73,10 +73,10 @@ describe('game API', () => {
     const stranger = await signUp('stranger');
     const q = (await ask(owner)).body;
 
-    await reply(stranger, q.id, 'tass').expect(404);
+    await reply(stranger, q.id, 'economy').expect(404);
     await reply(owner, q.id, 'bbc').expect(400);
-    await reply(owner, q.id, 'tass').expect(200);
-    await reply(owner, q.id, 'tass').expect(409);
+    await reply(owner, q.id, 'economy').expect(200);
+    await reply(owner, q.id, 'economy').expect(409);
   });
 
   it('does not repeat news and says when they run out', async () => {
@@ -86,7 +86,7 @@ describe('game API', () => {
 
     expect(urls.size).toBe(6);
     await ask(agent).expect(404);
-    await ask(agent, 'category').expect(200);
+    await ask(agent, 'fake').expect(200);
   });
 
   it('ranks players, leaving out those without points', async () => {
@@ -99,5 +99,38 @@ describe('game API', () => {
     ]);
     expect((await request(ctx.http()).get('/api/v1/game/leaderboard?mode=fake')).body.items).toEqual([]);
     await request(ctx.http()).get("/api/v1/game/leaderboard?mode=x'--").expect(400);
+  });
+
+  it('plays «finish the headline» with whole endings as answers', async () => {
+    await ctx.prisma.news.createMany({
+      data: ['за победу в турнире', 'за утечку данных клиентов', 'за открытие нового вида'].map((end, n) => ({
+        source: 'rbc' as const,
+        category: 'science' as const,
+        url: `https://example.com/ending-${n}`,
+        title: `Институт номер ${n} получил награду ${end}`,
+        publishedAt: new Date(Date.UTC(2026, 11, 2, n)),
+      })),
+    });
+    const agent = await signUp('ender');
+
+    const q = (await ask(agent, 'ending').expect(200)).body;
+    expect(q.title).toMatch(/получил награду …$/);
+    expect(q.options).toHaveLength(3);
+    const result = (await reply(agent, q.id, q.options[0]).expect(200)).body;
+
+    expect(result.news.title).toContain(result.correctAnswer);
+    expect(result.correct).toBe(q.options[0] === result.correctAnswer);
+  });
+
+  it('keeps working when answers of the retired mode are still stored', async () => {
+    const user = await ctx.prisma.user.findFirstOrThrow({ where: { username: 'owner' } });
+    const item = await ctx.prisma.news.findFirstOrThrow();
+    await ctx.prisma.answer.create({
+      data: { userId: user.id, newsId: item.id, mode: 'source', shownTitle: item.title, options: ['tass'], correctAnswer: 'tass', userAnswer: 'tass', isCorrect: true, answeredAt: new Date() },
+    });
+
+    await ask(await signUp('late'), 'source').expect(400);
+    const summary = (await request(ctx.http()).get('/api/v1/analytics').expect(200)).body;
+    expect(summary.accuracy.map((a: { mode: string }) => a.mode)).not.toContain('source');
   });
 });

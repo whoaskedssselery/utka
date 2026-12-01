@@ -1,4 +1,4 @@
-import { CATEGORIES, SOURCES, type Category, type GameMode, type Source } from '@utka/shared';
+import { CATEGORIES, type Category, type GameMode, type Source } from '@utka/shared';
 
 export type Random = () => number;
 export const RANDOM = Symbol('RANDOM');
@@ -16,16 +16,12 @@ export interface NewQuestion {
 }
 
 const OPTIONS = 4;
-/** Words in a title that name the publisher. */
-const SELF_MENTION: Record<Source, RegExp> = {
-  lenta: /лент[аыеу]\.?ру|lenta/i,
-  rbc: /РБК|RBC/i,
-  tass: /ТАСС/i,
-  // «//» is how Kommersant joins a headline and its subtitle
-  kommersant: /коммерсант|\/\//i,
-  habr: /хабр|habr/i,
-  nplus1: /N\s?\+\s?1/i,
-};
+const ENDINGS = 3;
+const LONGEST_ENDING = 6;
+/** A headline is cut before one of these, so that every offered ending continues it grammatically. */
+const PREPOSITIONS = new Set(
+  'в во на за из о об с со по для от к ко у до после при под над без перед из-за из-под'.split(' '),
+);
 const RUBRIC_SOURCES: readonly Source[] = ['lenta', 'rbc', 'tass', 'kommersant'];
 /** An allowlist: a made-up headline must not touch politics, incidents or people's fates. */
 const FAKE_CATEGORIES: readonly Category[] = ['economy', 'sport', 'science', 'tech', 'culture'];
@@ -80,13 +76,66 @@ export function changeNumber(title: string, random: Random): string | null {
   return title.slice(0, match.index) + formatted + title.slice(match.index + text.length);
 }
 
-/** Builds a question from a news item, or null when the item does not suit the mode. */
-export function makeQuestion(mode: GameMode, news: Material, random: Random): NewQuestion | null {
+/** Words of the headline itself, without the subtitle Kommersant joins to it. */
+const wordsOf = (title: string) =>
+  title.split(' // ')[0]!.replace(/\.+$/, '').trim().split(/\s+/);
+
+const count = (text: string, mark: string) => text.split(mark).length - 1;
+
+/** A piece may not start a new sentence or leave a quote or a bracket half open. */
+const isClean = (piece: string) =>
+  !/[.!?:;]( |$)| [—–-] /.test(piece) &&
+  count(piece, '«') === count(piece, '»') &&
+  count(piece, '(') === count(piece, ')') &&
+  count(piece, '"') % 2 === 0;
+
+/** The ending that starts at the last use of the preposition, or null when it cannot stand alone. */
+function endingFrom(words: string[], preposition: string): string | null {
+  const start = words.lastIndexOf(preposition);
+  const length = words.length - start;
+  if (start < 1 || length < 2 || length > LONGEST_ENDING) return null;
+  const ending = words.slice(start).join(' ');
+  return isClean(ending) ? ending : null;
+}
+
+function endingQuestion(news: Material, random: Random, others: readonly Material[]): NewQuestion | null {
+  const words = wordsOf(news.title);
+  const start = words.findLastIndex((word) => PREPOSITIONS.has(word));
+  // at least three words must remain, or there is nothing to go by
+  if (start < 3) return null;
+
+  const preposition = words[start]!;
+  const correct = endingFrom(words, preposition);
+  const head = words.slice(0, start).join(' ');
+  if (!correct || count(head, '«') !== count(head, '»') || count(head, '"') % 2) return null;
+
+  const wrong = new Set<string>();
+  for (const other of others) {
+    if (!FAKE_CATEGORIES.includes(other.category)) continue;
+    const ending = endingFrom(wordsOf(other.title), preposition);
+    if (ending && ending.toLowerCase() !== correct.toLowerCase()) wrong.add(ending);
+  }
+  if (wrong.size < ENDINGS - 1) return null;
+
+  const options = shuffle([correct, ...shuffle([...wrong], random).slice(0, ENDINGS - 1)], random);
+  return { title: `${head} …`, options, correctAnswer: correct };
+}
+
+/**
+ * Builds a question from a news item, or null when the item does not suit the mode.
+ * `others` supplies wrong endings.
+ */
+export function makeQuestion(
+  mode: GameMode,
+  news: Material,
+  random: Random,
+  others: readonly Material[] = [],
+): NewQuestion | null {
   const { source, category, title } = news;
 
-  if (mode === 'source') {
-    if (SELF_MENTION[source].test(title)) return null;
-    return { title, options: choices(source, SOURCES, random), correctAnswer: source };
+  if (mode === 'ending') {
+    // made-up combinations obey the same limits as fakes
+    return FAKE_CATEGORIES.includes(category) ? endingQuestion(news, random, others) : null;
   }
 
   if (mode === 'category') {

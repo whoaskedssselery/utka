@@ -17,7 +17,7 @@ export const CATEGORIES = [
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-export const GAME_MODES = ['source', 'category', 'fake'] as const;
+export const GAME_MODES = ['ending', 'category', 'fake'] as const;
 export type GameMode = (typeof GAME_MODES)[number];
 
 export const healthSchema = z.object({
@@ -103,7 +103,7 @@ export const favoriteIdsSchema = z.object({ ids: z.array(z.uuid()) });
 export type FavoriteIds = z.infer<typeof favoriteIdsSchema>;
 
 export const MODE_NAMES: Record<GameMode, string> = {
-  source: 'Угадай источник',
+  ending: 'Закончи заголовок',
   category: 'Угадай рубрику',
   fake: 'Правда или фейк',
 };
@@ -114,12 +114,12 @@ export const questionSchema = z.object({
   id: z.uuid(),
   mode: z.enum(GAME_MODES),
   title: z.string(),
-  /** source codes, category codes, or 'real' and 'fake' */
+  /** endings of a headline, category codes, or 'real' and 'fake' */
   options: z.array(z.string()),
 });
 export type Question = z.infer<typeof questionSchema>;
 
-export const answerRequestSchema = z.object({ answer: z.string().min(1).max(20) });
+export const answerRequestSchema = z.object({ answer: z.string().min(1).max(300) });
 
 export const statsSchema = z.object({
   score: z.number().int(),

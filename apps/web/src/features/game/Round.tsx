@@ -1,4 +1,4 @@
-import { CATEGORY_NAMES, SOURCE_NAMES, type GameMode } from '@utka/shared';
+import { CATEGORY_NAMES, type GameMode } from '@utka/shared';
 import { Check, X } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { Button } from '@/components/ui/button';
@@ -8,14 +8,13 @@ import { Duck, type Mood } from './Duck';
 import { useAnswer, useQuestion } from './queries';
 
 const OPTION_NAMES: Record<string, string> = {
-  ...SOURCE_NAMES,
   ...CATEGORY_NAMES,
   real: 'Правда',
   fake: 'Фейк',
 };
 
 const PROMPTS: Record<GameMode, string> = {
-  source: 'Кто это написал?',
+  ending: 'Чем заканчивается заголовок?',
   category: 'Из какой это рубрики?',
   fake: 'Настоящий это заголовок? В учебных целях заголовок может быть изменён.',
 };
@@ -23,6 +22,7 @@ const PROMPTS: Record<GameMode, string> = {
 function verdict(correct: boolean, mode: GameMode, answer: string): string {
   const head = correct ? 'Верно!' : 'Мимо.';
   if (mode === 'fake') return `${head} ${answer === 'real' ? 'Это настоящий заголовок.' : 'Это фейк: число изменено.'}`;
+  if (mode === 'ending') return `${head} Настоящий конец: «${answer}».`;
   return `${head} Это ${OPTION_NAMES[answer]}.`;
 }
 
@@ -96,7 +96,8 @@ export function Round({ mode }: { mode: GameMode }) {
           <Question title={title} />
         </div>
 
-        <div className="grid max-w-2xl gap-3 sm:grid-cols-2">
+        {/* endings are phrases of any length: each button is as wide as its own */}
+        <div className={`max-w-2xl gap-3 ${mode === 'ending' ? 'flex flex-col items-start sm:flex-row sm:flex-wrap' : 'grid sm:grid-cols-2'}`}>
           {options.map((option) => {
             const right = result?.correctAnswer === option;
             const chosenWrong = result && !right && answer.variables?.answer === option;
@@ -104,7 +105,7 @@ export function Round({ mode }: { mode: GameMode }) {
               <Button
                 key={option}
                 variant="outline"
-                className={`answer ${right ? 'answer-right' : chosenWrong ? 'answer-wrong' : ''}`}
+                className={`answer ${mode === 'ending' ? 'sm:w-auto!' : ''} ${right ? 'answer-right' : chosenWrong ? 'answer-wrong' : ''}`}
                 disabled={answer.isPending || Boolean(result)}
                 onClick={() => answer.mutate({ id, answer: option })}
               >

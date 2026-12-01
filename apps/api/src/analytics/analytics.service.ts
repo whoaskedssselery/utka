@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { Analytics } from '@utka/shared';
+import { GAME_MODES, type Analytics } from '@utka/shared';
 import { Cache } from '../common/cache.js';
+import { Prisma } from '../generated/prisma/client.js';
 import { toNewsItem } from '../news/news.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -39,7 +40,7 @@ export class AnalyticsService {
 
     const accuracy = await db.$queryRaw<Analytics['accuracy']>`
       SELECT mode::text AS mode, COUNT(*)::int AS answered, (COUNT(*) FILTER (WHERE is_correct))::int AS correct
-      FROM answers WHERE answered_at IS NOT NULL
+      FROM answers WHERE answered_at IS NOT NULL AND mode::text IN (${Prisma.join([...GAME_MODES])})
       GROUP BY mode ORDER BY mode`;
 
     const top = await db.read.groupBy({

@@ -10,7 +10,8 @@ import { StatsService } from './stats.service.js';
 const POOL = 300;
 
 function toQuestion({ id, mode, shownTitle, options }: Answer): Question {
-  return { id, mode, title: shownTitle, options: options as string[] };
+  // only rows of a mode the visitor asked for get here, never a retired one
+  return { id, mode: mode as GameMode, title: shownTitle, options: options as string[] };
 }
 
 @Injectable()
@@ -39,7 +40,7 @@ export class GameService {
 
       while (pool.length) {
         const [news] = pool.splice(Math.floor(this.random() * pool.length), 1);
-        const made = makeQuestion(mode, news!, this.random);
+        const made = makeQuestion(mode, news!, this.random, pool);
         if (!made) continue;
 
         const { title, options, correctAnswer } = made;

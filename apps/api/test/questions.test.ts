@@ -1,4 +1,4 @@
-import { CATEGORIES, SOURCES } from '@utka/shared';
+import { CATEGORIES } from '@utka/shared';
 import { describe, expect, it } from 'vitest';
 import { changeNumber, makeQuestion } from '../src/game/questions.js';
 
@@ -15,26 +15,49 @@ const sequence = (...values: number[]) => {
   return () => values[i++ % values.length]!;
 };
 
-describe('source question', () => {
-  it('offers four different sources including the right one', () => {
-    for (const r of [0, 0.3, 0.6, 0.99]) {
-      const q = makeQuestion('source', news(), () => r)!;
+describe('ending question', () => {
+  const title = 'Россиян предупредили о новых штрафах за старые унитазы';
+  const others = [
+    news({ title: 'Спортсмена наградили на стадионе за победу в турнире' }),
+    news({ title: 'Банк оштрафовали на крупную сумму за утечку данных клиентов' }),
+    news({ title: 'Учёные получили главную премию за открытие нового вида' }),
+    news({ category: 'politics', title: 'Депутата раскритиковали коллеги за резкое заявление' }),
+  ];
 
-      expect(q.correctAnswer).toBe('tass');
-      expect(new Set(q.options).size).toBe(4);
-      expect(q.options).toContain('tass');
-      expect(q.options.every((o) => (SOURCES as readonly string[]).includes(o))).toBe(true);
-      expect(q.title).toBe(news().title);
+  it('cuts the headline before a preposition and offers endings that start the same way', () => {
+    for (const r of [0, 0.4, 0.9]) {
+      const q = makeQuestion('ending', news({ title }), () => r, others)!;
+
+      expect(q.title).toBe('Россиян предупредили о новых штрафах …');
+      expect(q.correctAnswer).toBe('за старые унитазы');
+      expect(q.options).toContain(q.correctAnswer);
+      expect(new Set(q.options).size).toBe(3);
+      expect(q.options.every((option) => option.startsWith('за '))).toBe(true);
+      expect(q.options).not.toContain('за резкое заявление');
     }
   });
 
+  it('drops the subtitle and the final full stop', () => {
+    const q = makeQuestion('ending', news({ source: 'kommersant', title: `${title}. // Что это значит` }), () => 0, others)!;
+
+    expect(q.correctAnswer).toBe('за старые унитазы');
+  });
+
+  it.each(['politics', 'incidents', 'society', 'world', 'other'] as const)('never touches %s', (category) => {
+    expect(makeQuestion('ending', news({ category, title }), () => 0, others)).toBeNull();
+  });
+
   it.each([
-    ['tass', 'ТАСС: министр прибыл'],
-    ['rbc', 'РБК узнал о сделке'],
-    ['kommersant', 'Рубль укрепился // Что дальше'],
-    ['habr', 'Что читают на Хабре'],
-  ] as const)('refuses a %s title that gives itself away', (source, title) => {
-    expect(makeQuestion('source', news({ source, title }), () => 0)).toBeNull();
+    'Рынок вырос',
+    'Россиян предупредили о новых штрафах',
+    'Эксперт рассказал россиянам за обедом: что будет дальше',
+    'Ученые нашли новый вид в «Парке за рекой»',
+  ])('refuses a headline it cannot cut cleanly: %s', (bad) => {
+    expect(makeQuestion('ending', news({ title: bad }), () => 0, others)).toBeNull();
+  });
+
+  it('needs two other endings to choose from', () => {
+    expect(makeQuestion('ending', news({ title }), () => 0, others.slice(0, 1))).toBeNull();
   });
 });
 
