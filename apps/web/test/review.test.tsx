@@ -38,3 +38,17 @@ describe('review fixes', () => {
     expect(container.querySelector('img')!.getAttribute('loading')).toBe('eager');
   });
 });
+
+describe('news rows', () => {
+  it('does not bring up a picture when the pointer is over a headline', async () => {
+    const withPicture = (n: number) => ({ ...newsItem(n), imageUrl: `https://example.com/${n}.jpg` });
+    mockApi({ ...guest, 'GET /news': { body: { items: [withPicture(1), withPicture(2)], nextCursor: null } } });
+    const { container } = renderApp();
+    const link = await screen.findByRole('link', { name: 'Новость 2' });
+    const before = container.querySelectorAll('img').length;
+
+    await userEvent.hover(link);
+
+    expect(container.querySelectorAll('img').length).toBe(before);
+  });
+});

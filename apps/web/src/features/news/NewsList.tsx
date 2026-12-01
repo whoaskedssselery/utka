@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatWhen } from '@/lib/format';
 import { FavoriteButton } from './FavoriteButton';
-import { usePeek } from './Peek';
 import { reportRead } from './queries';
 
 function Meta({ news }: { news: NewsItem }) {
@@ -72,14 +71,10 @@ function Lead({ news }: { news: NewsItem }) {
   );
 }
 
-function Row({ news, order, peek }: { news: NewsItem; order: number; peek: ReturnType<typeof usePeek> }) {
+function Row({ news, order }: { news: NewsItem; order: number }) {
   return (
     <li className="news-row rise relative border-b" style={{ '--i': order } as React.CSSProperties}>
-      <article
-        className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-2 py-5 md:grid-cols-[1fr_auto]"
-        onPointerEnter={(event) => event.pointerType === 'mouse' && peek.show(news.imageUrl)}
-        onPointerLeave={peek.hide}
-      >
+      <article className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-2 py-5">
         <div className="min-w-0 space-y-2">
           <Meta news={news} />
           <Headline news={news} className="news-title text-xl leading-snug text-pretty break-words md:text-3xl" />
@@ -101,8 +96,6 @@ interface Props {
 }
 
 export function NewsList({ query, empty }: Props) {
-  const peek = usePeek();
-
   if (query.isPending) {
     return (
       <div role="status" aria-label="Загружаем новости" className="space-y-8 py-8">
@@ -139,10 +132,9 @@ export function NewsList({ query, empty }: Props) {
       <ul className="news-list">
         {rest.map((news, i) => (
           // each loaded page starts its own short cascade
-          <Row key={news.id} news={news} order={Math.min((i + 1) % PAGE_LIMIT.default, 9)} peek={peek} />
+          <Row key={news.id} news={news} order={Math.min((i + 1) % PAGE_LIMIT.default, 9)} />
         ))}
       </ul>
-      {peek.node}
       {failed}
       {query.hasNextPage && !query.isError && (
         <Button

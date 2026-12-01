@@ -193,21 +193,6 @@
             transform: translateX(0.75rem);
         }
     }
-    .peek {
-        position: fixed;
-        top: 0;
-        left: 0;
-        z-index: 20;
-        width: 18rem;
-        height: 12rem;
-        object-fit: cover;
-        pointer-events: none;
-        clip-path: inset(50%);
-        transition: clip-path 0.45s var(--out);
-    }
-    .peek[data-open] {
-        clip-path: inset(0);
-    }
 
     /* game */
     .game-stage {
