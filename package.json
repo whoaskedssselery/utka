@@ -16,9 +16,13 @@
     "start": "npm run start -w @utka/api",
     "db:up": "docker compose up -d --wait db",
     "db:migrate": "npm run db:migrate -w @utka/api",
-    "load": "node scripts/load.mjs"
+    "load": "node scripts/load.mjs",
+    "docs": "node scripts/build-docs.mjs",
+    "slides": "node scripts/build-slides.mjs"
   },
   "devDependencies": {
-    "autocannon": "^9.0.0"
+    "autocannon": "^9.0.0",
+    "docx": "^9.16.2",
+    "pptxgenjs": "^4.0.1"
   }
 }

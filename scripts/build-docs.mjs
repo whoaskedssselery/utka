@@ -1,0 +1,138 @@
+// Builds docs/reports/*.docx from docs/reports/src/*.md: npm run docs
+// Supported Markdown: headings, paragraphs, lists, tables, images, code blocks, **bold**, `code`.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import {
+  AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, LevelFormat, Packer, PageNumber,
+  Paragraph, Table, TableCell, TableRow, TextRun, WidthType,
+} from 'docx';
+
+const SRC = 'docs/reports/src';
+const OUT = 'docs/reports';
+const WIDTH = 9355; // A4 with a 30 mm left and 15 mm right margin, in twips
+const FONT = 'Times New Roman';
+
+const runs = (text, extra = {}) =>
+  text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map((part) => {
+    if (part.startsWith('**')) return new TextRun({ ...extra, text: part.slice(2, -2), bold: true });
+    if (part.startsWith('`')) return new TextRun({ ...extra, text: part.slice(1, -1), font: 'Consolas' });
+    return new TextRun({ ...extra, text: part });
+  });
+
+function table(lines) {
+  const rows = lines
+    .filter((l) => !/^\|[\s\-:|]+\|$/.test(l))
+    .map((l) => l.slice(1, -1).split('|').map((c) => c.trim()));
+  // columns get room in proportion to their longest cell, within limits
+  const weight = rows[0].map((_, i) => Math.min(40, Math.max(6, ...rows.map((r) => (r[i] ?? '').length))));
+  const total = weight.reduce((a, b) => a + b, 0);
+  const widths = weight.map((w) => Math.floor((w / total) * WIDTH));
+  widths[widths.length - 1] += WIDTH - widths.reduce((a, b) => a + b, 0);
+
+  return new Table({
+    width: { size: WIDTH, type: WidthType.DXA },
+    columnWidths: widths,
+    rows: rows.map((cells, r) => new TableRow({
+      tableHeader: r === 0,
+      cantSplit: true,
+      children: widths.map((w, i) => new TableCell({
+        width: { size: w, type: WidthType.DXA },
+        margins: { top: 40, bottom: 40, left: 80, right: 80 },
+        children: [new Paragraph({ style: 'Cell', children: runs(cells[i] ?? '', r === 0 ? { bold: true } : {}) })],
+      })),
+    })),
+  });
+}
+
+function image(file) {
+  const data = readFileSync(file);
+  const [w, h] = [data.readUInt32BE(16), data.readUInt32BE(20)]; // PNG header
+  const scale = Math.min(600 / w, 560 / h, 1);
+  const line = { style: BorderStyle.SINGLE, size: 4, color: '999999' };
+  return new Paragraph({
+    alignment: AlignmentType.CENTER,
+    keepNext: true,
+    spacing: { line: 240 },
+    border: { top: line, bottom: line, left: line, right: line },
+    children: [new ImageRun({ type: 'png', data, transformation: { width: w * scale, height: h * scale } })],
+  });
+}
+
+function convert(markdown, base) {
+  const lines = markdown.replace(/\r/g, '').split('\n');
+  const out = [];
+  let list = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let m;
+    if (line.startsWith('```')) {
+      while (!lines[++i].startsWith('```')) out.push(new Paragraph({ style: 'Code', children: [new TextRun(lines[i])] }));
+    } else if ((m = /^(#{1,3}) (.*)/.exec(line))) {
+      const level = [HeadingLevel.TITLE, HeadingLevel.HEADING_1, HeadingLevel.HEADING_2][m[1].length - 1];
+      out.push(new Paragraph({ heading: level, children: runs(m[2]) }));
+    } else if (line.startsWith('|')) {
+      const block = [line];
+      while (lines[i + 1]?.startsWith('|')) block.push(lines[++i]);
+      out.push(table(block), new Paragraph({ style: 'Cell', children: [] }));
+    } else if ((m = /^!\[(.*)\]\((.*)\)/.exec(line))) {
+      out.push(image(resolve(base, m[2])), new Paragraph({ style: 'Caption', children: runs(m[1]) }));
+    } else if (line.startsWith('- ')) {
+      out.push(new Paragraph({ numbering: { reference: 'dash', level: 0 }, children: runs(line.slice(2)) }));
+    } else if ((m = /^(\d+)\. (.*)/.exec(line))) {
+      if (m[1] === '1') list++;
+      out.push(new Paragraph({ numbering: { reference: 'num', level: 0, instance: list }, children: runs(m[2]) }));
+    } else if (line.trim()) {
+      out.push(new Paragraph({ children: runs(line) }));
+    }
+  }
+  return out;
+}
+
+const heading = (size) => ({
+  run: { font: FONT, size, bold: true, color: '000000' },
+  paragraph: { spacing: { before: 240, after: 120 }, keepNext: true },
+});
+const list = (format, text) => ({
+  levels: [{ level: 0, format, text, alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 1069, hanging: 360 } } } }],
+});
+const style = (id, size, paragraph, font) => ({
+  id, name: id, basedOn: 'Normal', run: { size, ...(font && { font }) }, paragraph,
+});
+
+mkdirSync(OUT, { recursive: true });
+for (const name of readdirSync(SRC).filter((f) => f.endsWith('.md'))) {
+  const file = join(SRC, name);
+  const doc = new Document({
+    styles: {
+      default: {
+        document: { run: { font: FONT, size: 28 }, paragraph: { spacing: { line: 360 } } },
+        title: { ...heading(32), paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 240 } } },
+        heading1: heading(28),
+        heading2: heading(28),
+      },
+      paragraphStyles: [
+        style('Cell', 22, { spacing: { line: 240 } }),
+        style('Code', 20, { spacing: { line: 240 } }, 'Consolas'),
+        style('Caption', 24, { alignment: AlignmentType.CENTER, spacing: { after: 240 } }),
+      ],
+    },
+    numbering: {
+      config: [
+        { reference: 'dash', ...list(LevelFormat.BULLET, '–') },
+        { reference: 'num', ...list(LevelFormat.DECIMAL, '%1.') },
+      ],
+    },
+    sections: [{
+      properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1701, right: 850 } } },
+      footers: {
+        default: new Footer({
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], size: 24 })] })],
+        }),
+      },
+      children: convert(readFileSync(file, 'utf8'), dirname(file)),
+    }],
+  });
+  const target = join(OUT, name.replace(/\.md$/, '.docx'));
+  writeFileSync(target, await Packer.toBuffer(doc));
+  console.log(target);
+}

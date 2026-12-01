@@ -33,6 +33,7 @@ npm workspaces. Источники и рубрики — константы в `
 | `users` | `id` UUID, `username` уникальное, `password_hash`, `created_at` |
 | `news` | `id` UUID, `source`, `url` уникальный, `title`, `summary?`, `category`, `source_category?`, `image_url?`, `published_at`, `created_at` |
 | `favorites` | `user_id`, `news_id`, `created_at`; ключ — пара `user_id`, `news_id` |
+| `reads` | `id` UUID, `news_id`, `user_id?`, `created_at` |
 | `answers` | `id` UUID, `user_id`, `news_id`, `mode`, `shown_title`, `options` JSON, `correct_answer`, `user_answer?`, `is_correct?`, `created_at`, `answered_at?` |
 
 - Внешние ключи с каскадным удалением.
@@ -56,6 +57,8 @@ npm workspaces. Источники и рубрики — константы в `
 
 | Метод и путь | Вход нужен | Что делает |
 |---|---|---|
+| `GET /analytics` | нет | сводная статистика без имён |
+| `POST /news/{id}/read` | не обязателен | отметить открытие |
 | `GET /health` | нет | проверка, что сервис и база живы |
 | `GET /news?source&category&cursor&limit` | нет | лента |
 | `GET /news/{id}` | нет | одна новость |
@@ -110,5 +113,4 @@ Vitest, тест пишется до кода. Модульные: разбор 
 ## Открытые вопросы
 
 - Устроит ли преподавателя SQL из миграций Prisma и ручные запросы статистики.
-- Логи чтения (неделя 3): пятая таблица или файл логов.
 - Бесплатный сервер может засыпать, и сбор по расписанию остановится — проверить на пробном деплое.
