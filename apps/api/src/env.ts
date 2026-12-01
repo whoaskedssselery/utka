@@ -5,6 +5,13 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(0).default(3000),
   /** 0 switches the collection off */
   INGEST_INTERVAL_MINUTES: z.coerce.number().int().min(0).default(15),
+  JWT_SECRET: z
+    .string({ error: 'JWT_SECRET is required' })
+    .min(32, 'JWT_SECRET must be at least 32 characters'),
+  /** Sign-in and sign-up attempts per minute from one address */
+  AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(10),
+  /** production: the cookie is sent over HTTPS only and the proxy address is trusted */
+  NODE_ENV: z.string().default('development'),
 });
 
 export type Env = z.infer<typeof envSchema>;

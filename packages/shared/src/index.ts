@@ -79,3 +79,23 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   culture: 'Культура',
   other: 'Разное',
 };
+
+/** bcrypt ignores everything after 72 bytes, so longer passwords are refused. */
+export const credentialsSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-zа-яё0-9_]{3,24}$/, 'От 3 до 24 символов: буквы, цифры, подчёркивание'),
+  password: z
+    .string()
+    .min(8, 'Не короче 8 символов')
+    .refine((value) => new TextEncoder().encode(value).length <= 72, 'Слишком длинный пароль'),
+});
+export type Credentials = z.infer<typeof credentialsSchema>;
+
+export const userSchema = z.object({ id: z.uuid(), username: z.string() });
+export type User = z.infer<typeof userSchema>;
+
+export const favoriteIdsSchema = z.object({ ids: z.array(z.uuid()) });
+export type FavoriteIds = z.infer<typeof favoriteIdsSchema>;

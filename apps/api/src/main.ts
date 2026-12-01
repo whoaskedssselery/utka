@@ -15,4 +15,5 @@ const env = parseEnv(process.env);
 const webRoot = fileURLToPath(new URL('../../web/dist', import.meta.url));
 const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(env, { webRoot }));
 configureApp(app);
+if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
 await app.listen(env.PORT);

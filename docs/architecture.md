@@ -64,6 +64,7 @@ npm workspaces. Источники и рубрики — константы в `
 | `POST /auth/logout` | нет | выход |
 | `GET /auth/me` | да | текущий пользователь |
 | `GET /favorites?cursor&limit` | да | избранное |
+| `GET /favorites/ids` | да | id сохранённых новостей, чтобы отметить их в ленте |
 | `PUT /favorites/{newsId}` | да | добавить (повтор не ошибка) |
 | `DELETE /favorites/{newsId}` | да | убрать |
 | `POST /game/questions` | да | получить вопрос по `mode` |
