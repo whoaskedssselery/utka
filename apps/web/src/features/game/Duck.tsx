@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useGaze } from '@/layout/useGaze';
+import { prefersStill, useGaze } from '@/layout/useGaze';
 
 export type Mood = 'waiting' | 'right' | 'wrong';
 
@@ -14,6 +14,8 @@ export function Duck({ mood }: { mood: Mood }) {
   useGaze(face, [pupil, glint], 13);
 
   useEffect(() => {
+    // the stylesheet cannot stop an animation started from code
+    if (prefersStill()) return;
     const timer = setInterval(() => {
       eye.current?.animate?.([{ transform: 'scaleY(1)' }, { transform: 'scaleY(0.06)' }, { transform: 'scaleY(1)' }], {
         duration: 220,

@@ -25,6 +25,7 @@ function Game() {
               key={value}
               type="button"
               aria-pressed={value === mode}
+              data-label={MODE_NAMES[value]}
               onClick={() => setMode(value)}
               className="weight-tab on-yellow text-xl md:text-3xl"
             >

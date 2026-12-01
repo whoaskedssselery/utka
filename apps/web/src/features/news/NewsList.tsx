@@ -34,8 +34,8 @@ function Headline({ news, className }: { news: NewsItem; className: string }) {
   );
 }
 
-function Picture({ url, className }: { url: string; className: string }) {
-  return <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" className={className} />;
+function Picture({ url, className, eager = false }: { url: string; className: string; eager?: boolean }) {
+  return <img src={url} alt="" loading={eager ? 'eager' : 'lazy'} referrerPolicy="no-referrer" className={className} />;
 }
 
 /** The freshest item, set large. */
@@ -50,7 +50,9 @@ function Lead({ news }: { news: NewsItem }) {
         <Meta news={news} />
         <Headline
           news={news}
-          className="lead-title text-4xl leading-[1.04] font-extrabold tracking-[-0.03em] text-balance break-words md:text-6xl"
+          className={`lead-title text-4xl leading-[1.06] font-extrabold tracking-[-0.03em] text-balance break-words ${
+            news.imageUrl ? 'md:text-6xl' : 'max-w-[28ch] md:text-5xl'
+          }`}
         />
         {news.summary && <p className="line-clamp-3 max-w-[60ch] break-words text-muted-foreground">{news.summary}</p>}
         <div className="relative z-[1] w-fit">
@@ -60,6 +62,7 @@ function Lead({ news }: { news: NewsItem }) {
       {news.imageUrl && (
         <div className="aspect-[4/3] overflow-hidden bg-muted">
           <Picture
+            eager
             url={news.imageUrl}
             className="size-full object-cover transition-transform duration-1000 ease-(--out) group-hover:scale-105"
           />

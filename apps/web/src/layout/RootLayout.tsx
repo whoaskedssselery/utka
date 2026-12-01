@@ -16,9 +16,12 @@ const NAV = [
 /** Remembers where the press happened, so that the game can open as a circle from that spot. */
 function aim(to: string, event: MouseEvent) {
   const root = document.documentElement;
+  // a keyboard press has no pointer position, so the middle of the link stands in
+  const box = event.currentTarget.getBoundingClientRect();
+  const [x, y] = event.detail ? [event.clientX, event.clientY] : [box.x + box.width / 2, box.y + box.height / 2];
   root.dataset.to = to === '/game' ? 'game' : 'page';
-  root.style.setProperty('--press-x', `${event.clientX}px`);
-  root.style.setProperty('--press-y', `${event.clientY}px`);
+  root.style.setProperty('--press-x', `${x}px`);
+  root.style.setProperty('--press-y', `${y}px`);
 }
 
 function Navigation() {
@@ -81,7 +84,7 @@ function Account() {
   }
   return me.data === null ? (
     <Button asChild variant="outline">
-      <Link to="/login" viewTransition>
+      <Link to="/login" viewTransition onClick={(event) => aim('/login', event)}>
         Войти
       </Link>
     </Button>
@@ -95,7 +98,7 @@ export function RootLayout() {
         К содержимому
       </a>
       <header className="site-header sticky top-0 z-10 bg-background">
-        <div className="shell flex flex-wrap items-center gap-x-10 gap-y-1 py-3">
+        <div className="shell flex flex-wrap items-center gap-x-4 gap-y-1 py-3 sm:gap-x-10">
           <Link to="/" aria-label="Утка, на главную" viewTransition onClick={(event) => aim('/', event)}>
             <Logo />
           </Link>

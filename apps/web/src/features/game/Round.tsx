@@ -75,7 +75,7 @@ export function Round({ mode }: { mode: GameMode }) {
 
     if (!question.data || question.isFetching) {
       return (
-        <div aria-label="Загружаем вопрос" className="max-w-2xl space-y-4">
+        <div role="status" aria-label="Загружаем вопрос" className="max-w-2xl space-y-4">
           <Skeleton className="h-12 w-full bg-foreground/10" />
           <Skeleton className="h-12 w-2/3 bg-foreground/10" />
           <Skeleton className="h-16 w-full bg-foreground/10" />

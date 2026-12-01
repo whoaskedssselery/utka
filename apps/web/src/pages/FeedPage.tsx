@@ -20,6 +20,7 @@ function Sources({ value, onChange }: { value: Source | undefined; onChange: (va
           key={name}
           type="button"
           aria-pressed={source === value}
+          data-label={name}
           onClick={() => onChange(source)}
           className="weight-tab text-2xl md:text-4xl"
         >

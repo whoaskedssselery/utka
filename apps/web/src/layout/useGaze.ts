@@ -1,5 +1,8 @@
 import { useEffect, type RefObject } from 'react';
 
+export const prefersStill = () =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** Turns eyes (pupils, highlights) towards the pointer, by at most `reach` units of their drawing. */
 export function useGaze(
   face: RefObject<Element | null>,
@@ -7,6 +10,7 @@ export function useGaze(
   reach: number,
 ): void {
   useEffect(() => {
+    if (prefersStill()) return;
     let frame = 0;
     const look = (event: PointerEvent) => {
       cancelAnimationFrame(frame);
