@@ -38,9 +38,11 @@ export class GameService {
         select: { id: true, source: true, category: true, title: true },
       });
 
+      // wrong endings come from all of these, also from items already turned down as questions
+      const others = [...pool];
       while (pool.length) {
         const [news] = pool.splice(Math.floor(this.random() * pool.length), 1);
-        const made = makeQuestion(mode, news!, this.random, pool);
+        const made = makeQuestion(mode, news!, this.random, others);
         if (!made) continue;
 
         const { title, options, correctAnswer } = made;

@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { GameService } from '../src/game/game.service.js';
 import { startTestApp } from './app.js';
 
 describe('game API', () => {
@@ -102,24 +103,30 @@ describe('game API', () => {
   });
 
   it('plays «finish the headline» with whole endings as answers', async () => {
+    // only the oldest of these can be cut; the newer ones are there to lend their endings
+    const titles = ['Институт получил большую награду за смелость', 'Награда за открытие', 'Штраф за утечку данных'];
     await ctx.prisma.news.createMany({
-      data: ['за победу в турнире', 'за утечку данных клиентов', 'за открытие нового вида'].map((end, n) => ({
+      data: titles.map((title, n) => ({
         source: 'rbc' as const,
         category: 'science' as const,
         url: `https://example.com/ending-${n}`,
-        title: `Институт номер ${n} получил награду ${end}`,
+        title,
         publishedAt: new Date(Date.UTC(2026, 11, 2, n)),
       })),
     });
+    // the worst luck: the newest item is tried first, so the lenders are rejected before the question
+    const game = ctx.app.get(GameService) as unknown as { random: () => number };
+    const random = game.random;
+    game.random = () => 0;
     const agent = await signUp('ender');
 
     const q = (await ask(agent, 'ending').expect(200)).body;
-    expect(q.title).toMatch(/получил награду …$/);
-    expect(q.options).toHaveLength(3);
-    const result = (await reply(agent, q.id, q.options[0]).expect(200)).body;
+    game.random = random;
+    expect(q.title).toBe('Институт получил большую награду …');
+    expect([...q.options].sort()).toEqual(['за открытие', 'за смелость', 'за утечку данных']);
+    const result = (await reply(agent, q.id, 'за смелость').expect(200)).body;
 
-    expect(result.news.title).toContain(result.correctAnswer);
-    expect(result.correct).toBe(q.options[0] === result.correctAnswer);
+    expect(result.correct).toBe(true);
   });
 
   it('keeps working when answers of the retired mode are still stored', async () => {
