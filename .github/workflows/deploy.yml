@@ -1,0 +1,47 @@
+name: Deploy
+
+# Runs only after CI has passed on main
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  image:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+    steps:
+      # v6 or newer: this repository uses SHA-256 object names
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Sign in to the container registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push the image
+        run: |
+          docker build -t "$IMAGE:latest" -t "$IMAGE:${SHA:0:12}" .
+          docker push --all-tags "$IMAGE"
+
+      - name: Tell the hosting to take the new image
+        if: env.RENDER_DEPLOY_HOOK != ''
+        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK"
+
+      - name: Note that no hosting is connected yet
+        if: env.RENDER_DEPLOY_HOOK == ''
+        run: echo "::notice::The image is published, but the RENDER_DEPLOY_HOOK secret is not set, so nothing was deployed."

@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/coverage
+apps/api/src/generated
+.git
+.env
+.env.*
+.claude
+.codegraph
+.impeccable
+.superpowers
+.idea
+docs
+CLAUDE.md
+skills-lock.json
