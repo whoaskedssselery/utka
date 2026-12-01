@@ -10,12 +10,14 @@ interface Options {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
+  keepalive?: boolean;
 }
 
-async function send(path: string, { method = 'GET', body, signal }: Options): Promise<Response> {
+async function send(path: string, { method = 'GET', body, signal, keepalive = false }: Options): Promise<Response> {
   const res = await fetch(`/api/v1${path}`, {
     method,
     signal: signal ?? null,
+    keepalive,
     ...(body !== undefined && { body: JSON.stringify(body), headers: { 'content-type': 'application/json' } }),
   });
   if (!res.ok) throw new ApiError(res.status);

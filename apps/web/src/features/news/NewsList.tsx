@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatWhen } from '@/lib/format';
 import { FavoriteButton } from './FavoriteButton';
+import { reportRead } from './queries';
 
 function NewsRow({ news }: { news: NewsItem }) {
   return (
@@ -18,6 +19,7 @@ function NewsRow({ news }: { news: NewsItem }) {
             href={news.url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => reportRead(news.id)}
             className="decoration-primary decoration-2 underline-offset-4 hover:underline"
           >
             {news.title}

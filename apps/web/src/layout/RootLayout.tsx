@@ -7,6 +7,7 @@ const NAV = [
   { to: '/game', label: 'Игра' },
   { to: '/favorites', label: 'Избранное' },
   { to: '/leaderboard', label: 'Лидеры' },
+  { to: '/stats', label: 'Цифры' },
 ] as const;
 
 function Account() {
@@ -44,7 +45,7 @@ export function RootLayout() {
           <div className="ml-auto sm:order-last">
             <Account />
           </div>
-          <nav aria-label="Основная" className="flex w-full justify-between gap-x-5 sm:w-auto sm:justify-start">
+          <nav aria-label="Основная" className="flex w-full justify-between gap-x-2 sm:w-auto sm:gap-x-5 sm:justify-start">
             {NAV.map((item) => (
               <Link
                 key={item.to}

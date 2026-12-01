@@ -5,6 +5,7 @@ import { api, apiVoid } from '@/api/client';
 export interface FeedFilters {
   source?: Source | undefined;
   category?: Category | undefined;
+  q?: string | undefined;
 }
 
 function usePages(key: readonly unknown[], path: string, params: Record<string, string | undefined>) {
@@ -22,7 +23,7 @@ function usePages(key: readonly unknown[], path: string, params: Record<string, 
 }
 
 export const useNews = (filters: FeedFilters) =>
-  usePages(['news'], '/news', { source: filters.source, category: filters.category });
+  usePages(['news'], '/news', { source: filters.source, category: filters.category, q: filters.q });
 
 export const useFavorites = () => usePages(['favorites', 'list'], '/favorites', {});
 
@@ -42,4 +43,10 @@ export function useToggleFavorite() {
       apiVoid(`/favorites/${id}`, { method: saved ? 'DELETE' : 'PUT' }),
     onSettled: () => client.invalidateQueries({ queryKey: ['favorites'] }),
   });
+}
+
+/** Tells the server what gets read. It must never get in the way of opening the article. */
+export function reportRead(newsId: string): void {
+  // keepalive lets the request finish even if the page is being left
+  void apiVoid(`/news/${newsId}/read`, { method: 'POST', keepalive: true }).catch(() => {});
 }

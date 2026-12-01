@@ -1,5 +1,8 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { CATEGORIES, CATEGORY_NAMES, SOURCE_NAMES, SOURCES } from '@utka/shared';
+import { Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { NewsList } from '@/features/news/NewsList';
@@ -46,10 +49,26 @@ export function FeedPage() {
           <Filter id="category" label="Рубрика" all="Все рубрики" value={filters.category} options={CATEGORIES} names={CATEGORY_NAMES} onChange={(category) => set({ category })} />
         </div>
       </div>
+      <form
+        role="search"
+        className="flex gap-2 pt-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const text = String(new FormData(event.currentTarget).get('q') ?? '').trim();
+          set({ q: text || undefined });
+        }}
+      >
+        {/* the key refills the field when the address changes, e.g. on «back» */}
+        <Input key={filters.q ?? ''} type="search" name="q" maxLength={100} defaultValue={filters.q} placeholder="Слово из заголовка" aria-label="Поиск по заголовкам" className="h-11" />
+        <Button type="submit" variant="outline" size="lg" className="h-11">
+          <Search aria-hidden="true" />
+          Найти
+        </Button>
+      </form>
       <NewsList
         query={query}
         empty={
-          filters.source || filters.category
+          filters.source || filters.category || filters.q
             ? 'По этим фильтрам новостей нет. Попробуйте другие.'
             : 'Новости ещё не собраны. Загляните через несколько минут.'
         }

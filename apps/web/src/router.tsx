@@ -6,6 +6,7 @@ import { FeedPage } from '@/pages/FeedPage';
 import { GamePage } from '@/pages/GamePage';
 import { LeaderboardPage } from '@/pages/LeaderboardPage';
 import { LoginPage } from '@/pages/LoginPage';
+import { StatsPage } from '@/pages/StatsPage';
 
 const rootRoute = createRootRoute({
   component: RootLayout,
@@ -20,10 +21,11 @@ const rootRoute = createRootRoute({
 });
 
 // a hand-edited address with unknown values falls back to "no filter"
-const { source, category } = newsQuerySchema.shape;
+const { source, category, q } = newsQuerySchema.shape;
 const parseFilters = (search: Record<string, unknown>) => ({
   source: source.safeParse(search.source).data,
   category: category.safeParse(search.category).data,
+  q: q.safeParse(search.q).data || undefined,
 });
 
 const routeTree = rootRoute.addChildren([
@@ -37,6 +39,7 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/login', component: LoginPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/game', component: GamePage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/leaderboard', component: LeaderboardPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/stats', component: StatsPage }),
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
