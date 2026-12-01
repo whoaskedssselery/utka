@@ -59,3 +59,5 @@ npm run typecheck
 | `apps/api` | NestJS, Prisma, миграции |
 | `apps/web` | React, Vite, TanStack, Tailwind, shadcn/ui |
 | `packages/shared` | общие типы и Zod-схемы |
+
+Нагрузочный прогон по запущенному локальному серверу: `npm run load` (результаты — в [docs/load-test.md](docs/load-test.md)).
