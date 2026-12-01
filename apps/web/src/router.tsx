@@ -11,8 +11,8 @@ import { StatsPage } from '@/pages/StatsPage';
 const rootRoute = createRootRoute({
   component: RootLayout,
   notFoundComponent: () => (
-    <div className="space-y-4">
-      <h1 className="font-heading text-3xl font-bold">Такой страницы нет</h1>
+    <div className="shell space-y-4 py-12">
+      <h1 className="text-5xl font-black tracking-[-0.03em]">Такой страницы нет</h1>
       <Link to="/" className="underline underline-offset-4">
         Вернуться к ленте
       </Link>

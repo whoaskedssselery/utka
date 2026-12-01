@@ -18,8 +18,8 @@ const TOTALS: [keyof Analytics['totals'], string][] = [
 function Block({ title, head, rows }: { title: string; head: string[]; rows: [string, ...ReactNode[]][] }) {
   return (
     <section className="space-y-2">
-      <h2 className="font-heading text-xl font-semibold">{title}</h2>
-      <Table className="text-base tabular-nums">
+      <h2 className="text-2xl font-bold md:text-3xl">{title}</h2>
+      <Table className="text-base tabular-nums md:text-lg [&_td]:py-3">
         <TableHeader>
           <TableRow>
             {head.map((name) => (
@@ -47,8 +47,8 @@ export function StatsPage() {
   const data = query.data;
 
   return (
-    <div className="space-y-8">
-      <h1 className="font-heading border-b pb-4 text-3xl font-bold">Цифры</h1>
+    <div className="shell max-w-4xl space-y-12 pb-24">
+      <h1 className="page-title">Цифры</h1>
       {query.isPending && <Skeleton className="h-48 w-full" />}
       {query.isError && (
         <div role="alert" className="flex flex-wrap items-center gap-3">
@@ -60,17 +60,17 @@ export function StatsPage() {
       )}
       {data && (
         <>
-          <dl className="flex flex-wrap gap-x-8 gap-y-3">
+          <dl className="flex flex-wrap gap-x-12 gap-y-6">
             {TOTALS.map(([key, label]) => (
               <div key={key} className="flex flex-col-reverse">
                 <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="font-heading text-2xl font-semibold tabular-nums">{data.totals[key]}</dd>
+                <dd className="text-4xl font-black tracking-[-0.03em] tabular-nums md:text-6xl">{data.totals[key]}</dd>
               </div>
             ))}
           </dl>
 
           <section className="space-y-2">
-            <h2 className="font-heading text-xl font-semibold">Что открывают чаще</h2>
+            <h2 className="text-2xl font-bold md:text-3xl">Что открывают чаще</h2>
             {data.topRead.length === 0 && <p className="text-muted-foreground">Пока ни одной открытой новости.</p>}
             <ol className="list-decimal space-y-2 pl-5">
               {data.topRead.map(({ news, reads }) => (

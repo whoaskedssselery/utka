@@ -1,35 +1,31 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { CATEGORIES, CATEGORY_NAMES, SOURCE_NAMES, SOURCES } from '@utka/shared';
+import { CATEGORIES, CATEGORY_NAMES, SOURCE_NAMES, SOURCES, type Source } from '@utka/shared';
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { NewsList } from '@/features/news/NewsList';
 import { useNews, type FeedFilters } from '@/features/news/queries';
 
-interface FilterProps<T extends string> {
-  id: string;
-  label: string;
-  all: string;
-  value: T | undefined;
-  options: readonly T[];
-  names: Record<T, string>;
-  onChange: (value: T | undefined) => void;
-}
+function Sources({ value, onChange }: { value: Source | undefined; onChange: (value: Source | undefined) => void }) {
+  const options: [Source | undefined, string][] = [
+    [undefined, 'Все'],
+    ...SOURCES.map((source): [Source, string] => [source, SOURCE_NAMES[source]]),
+  ];
 
-function Filter<T extends string>({ id, label, all, value, options, names, onChange }: FilterProps<T>) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <NativeSelect id={id} value={value ?? ''} onChange={(e) => onChange((e.target.value || undefined) as T | undefined)}>
-        <NativeSelectOption value="">{all}</NativeSelectOption>
-        {options.map((option) => (
-          <NativeSelectOption key={option} value={option}>
-            {names[option]}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+    <div role="group" aria-label="Источник" className="flex flex-wrap gap-x-7 gap-y-1">
+      {options.map(([source, name]) => (
+        <button
+          key={name}
+          type="button"
+          aria-pressed={source === value}
+          onClick={() => onChange(source)}
+          className="weight-tab text-2xl md:text-4xl"
+        >
+          {name}
+        </button>
+      ))}
     </div>
   );
 }
@@ -41,31 +37,44 @@ export function FeedPage() {
   const set = (next: FeedFilters) => void navigate({ search: { ...filters, ...next }, replace: true });
 
   return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-4">
-        <h1 className="font-heading text-3xl font-bold">Лента</h1>
-        <div className="flex flex-wrap gap-3">
-          <Filter id="source" label="Источник" all="Все источники" value={filters.source} options={SOURCES} names={SOURCE_NAMES} onChange={(source) => set({ source })} />
-          <Filter id="category" label="Рубрика" all="Все рубрики" value={filters.category} options={CATEGORIES} names={CATEGORY_NAMES} onChange={(category) => set({ category })} />
+    <div className="shell pb-24">
+      <h1 className="sr-only">Лента</h1>
+      <div className="space-y-5 border-b border-foreground pt-6 pb-6">
+        <Sources value={filters.source} onChange={(source) => set({ source })} />
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+          <NativeSelect
+            aria-label="Рубрика"
+            value={filters.category ?? ''}
+            onChange={(e) => set({ category: (e.target.value || undefined) as FeedFilters['category'] })}
+          >
+            <NativeSelectOption value="">Все рубрики</NativeSelectOption>
+            {CATEGORIES.map((category) => (
+              <NativeSelectOption key={category} value={category}>
+                {CATEGORY_NAMES[category]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          <form
+            role="search"
+            className="flex min-w-0 flex-1 basis-64 gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const text = String(new FormData(event.currentTarget).get('q') ?? '').trim();
+              set({ q: text || undefined });
+            }}
+          >
+            {/* the key refills the field when the address changes, e.g. on «back» */}
+            <Input key={filters.q ?? ''} type="search" name="q" maxLength={100} defaultValue={filters.q} placeholder="Слово из заголовка" aria-label="Поиск по заголовкам" />
+            <Button type="submit" variant="outline" size="lg">
+              <Search aria-hidden="true" />
+              Найти
+            </Button>
+          </form>
         </div>
       </div>
-      <form
-        role="search"
-        className="flex gap-2 pt-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const text = String(new FormData(event.currentTarget).get('q') ?? '').trim();
-          set({ q: text || undefined });
-        }}
-      >
-        {/* the key refills the field when the address changes, e.g. on «back» */}
-        <Input key={filters.q ?? ''} type="search" name="q" maxLength={100} defaultValue={filters.q} placeholder="Слово из заголовка" aria-label="Поиск по заголовкам" className="h-11" />
-        <Button type="submit" variant="outline" size="lg" className="h-11">
-          <Search aria-hidden="true" />
-          Найти
-        </Button>
-      </form>
+      {/* a new key replays the entrance when the filters change */}
       <NewsList
+        key={JSON.stringify(filters)}
         query={query}
         empty={
           filters.source || filters.category || filters.q
@@ -73,6 +82,6 @@ export function FeedPage() {
             : 'Новости ещё не собраны. Загляните через несколько минут.'
         }
       />
-    </>
+    </div>
   );
 }

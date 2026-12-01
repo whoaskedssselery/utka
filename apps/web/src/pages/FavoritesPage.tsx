@@ -12,8 +12,8 @@ export function FavoritesPage() {
   const me = useMe();
 
   return (
-    <>
-      <h1 className="font-heading border-b pb-4 text-3xl font-bold">Избранное</h1>
+    <div className="shell pb-24">
+      <h1 className="page-title">Избранное</h1>
       {me.data && <SavedList />}
       {me.data === null && (
         <div className="space-y-4 py-5">
@@ -24,6 +24,6 @@ export function FavoritesPage() {
         </div>
       )}
       {me.isError && <p role="alert" className="py-5">Сервер не отвечает. Обновите страницу.</p>}
-    </>
+    </div>
   );
 }

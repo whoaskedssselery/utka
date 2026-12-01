@@ -39,6 +39,7 @@ describe('game page', () => {
     expect((await screen.findByRole('status')).textContent).toContain('Мимо. Это ТАСС.');
     expect(screen.getByRole('link', { name: 'Новость 1' }).getAttribute('href')).toBe('https://example.com/1');
     expect((screen.getByRole('button', { name: 'ТАСС' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(document.activeElement?.textContent).toBe('Следующий вопрос');
 
     await userEvent.click(screen.getByRole('button', { name: 'Следующий вопрос' }));
     expect(await screen.findByText('Заголовок 2')).toBeTruthy();

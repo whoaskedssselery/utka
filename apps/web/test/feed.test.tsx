@@ -34,7 +34,7 @@ describe('news feed', () => {
     const calls = mockApi({ ...guest, 'GET /news': page([]) });
     renderApp();
 
-    await userEvent.selectOptions(await screen.findByLabelText('Источник'), 'habr');
+    await userEvent.click(await screen.findByRole('button', { name: 'Хабр' }));
 
     await waitFor(() => expect(calls).toContain('GET /news?limit=20&source=habr'));
     expect(await screen.findByText(/По этим фильтрам новостей нет/)).toBeTruthy();

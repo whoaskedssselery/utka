@@ -24,7 +24,7 @@ function Players({ players }: { players: Player[] }) {
   const table = useTable({ features, columns, data: players });
 
   return (
-    <Table className="text-base tabular-nums">
+    <Table className="text-lg tabular-nums md:text-2xl [&_td]:py-4">
       <TableHeader>
         {table.getHeaderGroups().map((group) => (
           <TableRow key={group.id}>
@@ -57,10 +57,10 @@ export function LeaderboardPage() {
   const players = query.data?.items ?? NOBODY;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-4">
-        <h1 className="font-heading text-3xl font-bold">Лидеры</h1>
-        <div className="flex flex-col gap-1.5">
+    <div className="shell max-w-4xl space-y-6 pb-24">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-foreground">
+        <h1 className="page-title border-0!">Лидеры</h1>
+        <div className="flex flex-col gap-1.5 pb-6">
           <Label htmlFor="mode">Режим</Label>
           <NativeSelect id="mode" value={mode ?? ''} onChange={(e) => setMode((e.target.value || undefined) as GameMode | undefined)}>
             <NativeSelectOption value="">Все режимы</NativeSelectOption>

@@ -39,7 +39,7 @@ export function LoginPage() {
         autoComplete={autoComplete}
         aria-invalid={Boolean(errors[name])}
         aria-describedby={errors[name] ? `${name}-error` : undefined}
-        className="h-11"
+        className="h-12"
         {...register(name)}
       />
       {errors[name] && (
@@ -51,8 +51,8 @@ export function LoginPage() {
   );
 
   return (
-    <div className="mx-auto max-w-sm space-y-6">
-      <h1 className="font-heading text-3xl font-bold">{mode === 'login' ? 'Вход' : 'Регистрация'}</h1>
+    <div className="mx-auto max-w-md space-y-6 px-5 py-12">
+      <h1 className="text-5xl font-black tracking-[-0.03em] md:text-6xl">{mode === 'login' ? 'Вход' : 'Регистрация'}</h1>
       <form onSubmit={(e) => void submit(e)} noValidate className="space-y-4">
         {field('username', 'Имя пользователя', 'text', 'username')}
         {field('password', 'Пароль', 'password', mode === 'login' ? 'current-password' : 'new-password')}
@@ -62,13 +62,13 @@ export function LoginPage() {
               'Не получилось. Попробуйте ещё раз.'}
           </p>
         )}
-        <Button type="submit" size="lg" className="h-11 w-full" disabled={signIn.isPending}>
+        <Button type="submit" size="lg" className="h-14 w-full text-lg" disabled={signIn.isPending}>
           {submitLabel}
         </Button>
       </form>
       <Button
         variant="link"
-        className="px-0 text-foreground"
+        className="px-0 text-foreground underline"
         onClick={() => {
           setMode(mode === 'login' ? 'register' : 'login');
           signIn.reset();
