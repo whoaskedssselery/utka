@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
+import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { ProblemFilter } from './common/problem.filter.js';
 
 /** Everything that applies to the whole application; shared by main.ts and the tests. */
@@ -15,5 +16,5 @@ export function configureApp(app: NestExpressApplication): void {
     app,
     new DocumentBuilder().setTitle('Утка API').setVersion('1.0').build(),
   );
-  SwaggerModule.setup('api/docs', app, document);
+  SwaggerModule.setup('api/docs', app, cleanupOpenApiDoc(document));
 }

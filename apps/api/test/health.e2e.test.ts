@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { testEnv } from './app.js';
 
 const prisma = { ping: vi.fn<() => Promise<void>>() };
 
@@ -13,7 +14,7 @@ describe('API basics', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [AppModule.forRoot({ DATABASE_URL: 'postgresql://unused', PORT: 0 })],
+      imports: [AppModule.forRoot(testEnv)],
     })
       .overrideProvider(PrismaService)
       .useValue(prisma)

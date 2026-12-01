@@ -1,10 +1,13 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Module, type DynamicModule } from '@nestjs/common';
+import { APP_PIPE } from '@nestjs/core';
 import { ServeStaticModule } from '@nestjs/serve-static';
-import { ENV, type Env } from './env.js';
+import { ZodValidationPipe } from 'nestjs-zod';
+import { CoreModule } from './core.module.js';
+import type { Env } from './env.js';
 import { HealthController } from './health/health.controller.js';
-import { PrismaService } from './prisma/prisma.service.js';
+import { NewsModule } from './news/news.module.js';
 
 interface AppModuleOptions {
   /** Folder with the built frontend; skipped when it has no index.html (API-only development) */
@@ -18,11 +21,13 @@ export class AppModule {
 
     return {
       module: AppModule,
-      imports: serveWeb
-        ? [ServeStaticModule.forRoot({ rootPath: webRoot, exclude: ['/api{/*path}'] })]
-        : [],
+      imports: [
+        CoreModule.forRoot(env),
+        NewsModule,
+        ...(serveWeb ? [ServeStaticModule.forRoot({ rootPath: webRoot!, exclude: ['/api{/*path}'] })] : []),
+      ],
       controllers: [HealthController],
-      providers: [{ provide: ENV, useValue: env }, PrismaService],
+      providers: [{ provide: APP_PIPE, useClass: ZodValidationPipe }],
     };
   }
 }

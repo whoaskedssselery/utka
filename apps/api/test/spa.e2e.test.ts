@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { testEnv } from './app.js';
 
 describe('serving the built frontend', () => {
   let app: NestExpressApplication;
@@ -17,7 +18,7 @@ describe('serving the built frontend', () => {
     writeFileSync(join(webRoot, 'index.html'), '<!doctype html><title>spa</title>');
     // NestFactory, as in main.ts: ServeStaticModule does nothing under a testing module
     app = await NestFactory.create<NestExpressApplication>(
-      AppModule.forRoot({ DATABASE_URL: 'postgresql://unused', PORT: 0 }, { webRoot }),
+      AppModule.forRoot(testEnv, { webRoot }),
       { logger: false },
     );
     vi.spyOn(app.get(PrismaService), 'ping').mockResolvedValue();
