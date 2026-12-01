@@ -5,9 +5,12 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { ProblemFilter } from './common/problem.filter.js';
+import { requestLog } from './common/request-log.js';
 
 /** Everything that applies to the whole application; shared by main.ts and the tests. */
 export function configureApp(app: NestExpressApplication): void {
+  // first, so that requests rejected by anything below are recorded as well
+  app.use(requestLog);
   // publishers' pictures are loaded straight from their servers
   app.use(helmet({ contentSecurityPolicy: { directives: { 'img-src': ["'self'", 'data:', 'https:'] } } }));
   app.use(cookieParser());
