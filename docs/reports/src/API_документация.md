@@ -33,7 +33,7 @@
 | habr | Хабр | `https://habr.com/ru/rss/articles/?fl=ru` |
 | nplus1 | N+1 | `https://nplus1.ru/rss` |
 
-Рубрики: politics, society, economy, world, incidents, sport, science, tech, culture, other. Режимы игры: source, category, fake.
+Рубрики: politics, society, economy, world, incidents, sport, science, tech, culture, other. Режимы игры: ending (закончи заголовок: ответ — одна из трёх концовок, до 300 символов), category, fake.
 
 ## 3. Методы
 | Метод и путь | Вход | Параметры | Успешный ответ |
