@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+logs/
+*.log
+.env
+.env.*
+!.env.example
+
+# These folders belong to the project, even if a global ignore file hides them
+!docs/
+!specs/
+!.github/
