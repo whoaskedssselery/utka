@@ -30,8 +30,11 @@ export function usePeek() {
       at.y += (pointer.current.y - at.y) * ease;
       const tilt = Math.max(-7, Math.min(7, (pointer.current.x - at.x) * 0.05));
       if (image.current) {
-        const left = Math.min(at.x + 28, innerWidth - image.current.offsetWidth - 20);
-        image.current.style.transform = `translate(${left}px, ${at.y - 100}px) rotate(${tilt}deg)`;
+        const { offsetWidth: width, offsetHeight: height } = image.current;
+        const left = Math.min(at.x + 28, innerWidth - width - 20);
+        // under the pointer, so the headline being read stays clear; above it near the bottom edge
+        const top = at.y + 36 + height < innerHeight ? at.y + 36 : at.y - height - 36;
+        image.current.style.transform = `translate(${left}px, ${top}px) rotate(${tilt}deg)`;
       }
       frame = requestAnimationFrame(follow);
     });
