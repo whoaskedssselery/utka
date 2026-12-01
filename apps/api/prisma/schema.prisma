@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Source {
+  lenta
+  rbc
+  tass
+  kommersant
+  habr
+  nplus1
+}
+
+enum Category {
+  politics
+  society
+  economy
+  world
+  incidents
+  sport
+  science
+  tech
+  culture
+  other
+}
+
+enum GameMode {
+  source
+  category
+  fake
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  username     String     @unique @db.VarChar(24)
+  passwordHash String     @map("password_hash")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  favorites    Favorite[]
+  answers      Answer[]
+
+  @@map("users")
+}
+
+model News {
+  id             String     @id @default(uuid()) @db.Uuid
+  source         Source
+  url            String     @unique
+  title          String
+  summary        String?
+  category       Category
+  sourceCategory String?    @map("source_category")
+  imageUrl       String?    @map("image_url")
+  publishedAt    DateTime   @map("published_at") @db.Timestamptz(3)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  favorites      Favorite[]
+  answers        Answer[]
+
+  @@index([publishedAt, id])
+  @@index([source, publishedAt])
+  @@index([category, publishedAt])
+  @@map("news")
+}
+
+model Favorite {
+  userId    String   @map("user_id") @db.Uuid
+  newsId    String   @map("news_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  news      News     @relation(fields: [newsId], references: [id], onDelete: Cascade)
+
+  @@id([userId, newsId])
+  @@index([userId, createdAt])
+  @@map("favorites")
+}
+
+model Answer {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  newsId        String    @map("news_id") @db.Uuid
+  mode          GameMode
+  shownTitle    String    @map("shown_title")
+  options       Json
+  correctAnswer String    @map("correct_answer")
+  userAnswer    String?   @map("user_answer")
+  isCorrect     Boolean?  @map("is_correct")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  answeredAt    DateTime? @map("answered_at") @db.Timestamptz(3)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  news          News      @relation(fields: [newsId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, newsId, mode])
+  @@index([userId, mode, answeredAt])
+  @@map("answers")
+}

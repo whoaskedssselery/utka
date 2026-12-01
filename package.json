@@ -1,0 +1,15 @@
+{
+  "name": "utka",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "npm run build -w @utka/shared && npm run build -w @utka/api && npm run build -w @utka/web",
+    "typecheck": "npm run build -w @utka/shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run build -w @utka/shared && npm run test --workspaces --if-present",
+    "start": "npm run start -w @utka/api",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "npm run db:migrate -w @utka/api"
+  }
+}

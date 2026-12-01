@@ -1,0 +1,19 @@
+import 'reflect-metadata';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
+import { ProblemFilter } from './common/problem.filter.js';
+
+/** Everything that applies to the whole application; shared by main.ts and the tests. */
+export function configureApp(app: NestExpressApplication): void {
+  app.use(helmet());
+  app.setGlobalPrefix('api/v1');
+  app.useGlobalFilters(new ProblemFilter());
+  app.enableShutdownHooks();
+
+  const document = SwaggerModule.createDocument(
+    app,
+    new DocumentBuilder().setTitle('Утка API').setVersion('1.0').build(),
+  );
+  SwaggerModule.setup('api/docs', app, document);
+}

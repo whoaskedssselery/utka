@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: utka
+      POSTGRES_PASSWORD: utka
+      POSTGRES_DB: utka
+    ports:
+      - '127.0.0.1:5440:5432'
+    volumes:
+      - utka-db:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U utka']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  utka-db:
