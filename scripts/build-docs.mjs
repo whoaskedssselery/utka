@@ -3,8 +3,8 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import {
-  AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, LevelFormat, Packer, PageNumber,
-  Paragraph, Table, TableCell, TableRow, TextRun, WidthType,
+  AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, LevelFormat, Packer, PageBreak,
+  PageNumber, Paragraph, Table, TableCell, TableRow, TextRun, WidthType,
 } from 'docx';
 
 const SRC = 'docs/reports/src';
@@ -88,6 +88,20 @@ function convert(markdown, base) {
   return out;
 }
 
+const centred = (text, before = 0, extra = {}) =>
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before }, children: [new TextRun({ text, ...extra })] });
+
+const titlePage = (title) => [
+  centred('Команда №5 «ЧЕКЛИ»'),
+  centred(title, 3600, { bold: true, size: 36 }),
+  centred('Проект «Утка»: агрегатор российских новостей на RSS', 240),
+  ...['Панов В.О. — тимлид, тестировщик', 'Карчевский Л.О. — аналитик, фронтенд', 'Коржнев М.Д. — бэкенд'].map(
+    (member, i) => new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: i ? 0 : 2800 }, children: [new TextRun(member)] }),
+  ),
+  centred('2026', 2400),
+  new Paragraph({ children: [new PageBreak()] }),
+];
+
 const heading = (size) => ({
   run: { font: FONT, size, bold: true, color: '000000' },
   paragraph: { spacing: { before: 240, after: 120 }, keepNext: true },
@@ -102,6 +116,10 @@ const style = (id, size, paragraph, font) => ({
 mkdirSync(OUT, { recursive: true });
 for (const name of readdirSync(SRC).filter((f) => f.endsWith('.md'))) {
   const file = join(SRC, name);
+  const markdown = readFileSync(file, 'utf8');
+  // weekly reports keep the short format the course uses, without a title page
+  const covered = !name.startsWith('Недельный');
+  const cover = covered ? titlePage(/^# (.*)/m.exec(markdown)[1].trim()) : [];
   const doc = new Document({
     styles: {
       default: {
@@ -123,13 +141,15 @@ for (const name of readdirSync(SRC).filter((f) => f.endsWith('.md'))) {
       ],
     },
     sections: [{
-      properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1701, right: 850 } } },
+      properties: { titlePage: covered, page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1701, right: 850 } } },
       footers: {
+        // no page number on the title page
+        first: new Footer({ children: [new Paragraph({})] }),
         default: new Footer({
           children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], size: 24 })] })],
         }),
       },
-      children: convert(readFileSync(file, 'utf8'), dirname(file)),
+      children: [...cover, ...convert(markdown, dirname(file))],
     }],
   });
   const target = join(OUT, name.replace(/\.md$/, '.docx'));
