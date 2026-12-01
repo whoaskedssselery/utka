@@ -29,8 +29,13 @@ const SELF_MENTION: Record<Source, RegExp> = {
 const RUBRIC_SOURCES: readonly Source[] = ['lenta', 'rbc', 'tass', 'kommersant'];
 /** An allowlist: a made-up headline must not touch politics, incidents or people's fates. */
 const FAKE_CATEGORIES: readonly Category[] = ['economy', 'sport', 'science', 'tech', 'culture'];
-/** A number standing on its own, not a part of a name such as COVID-19 or N+1. */
-const NUMBER = /(?<![\p{L}\d+\-.,])\d+(,\d+)?(?![\p{L}\d]|[+\-]\p{L})/gu;
+/**
+ * A number standing on its own: not a part of a name (COVID-19, N+1), a range (10–15) or a score (3:2),
+ * because changing one side of those gives nonsense.
+ */
+const NUMBER = /(?<![\p{L}\d+\-–—.,:])\d+(,\d+)?(?![\p{L}\d]|[+\-–—:.,][\p{L}\d])/gu;
+const SHARE_AFTER = /^\s*(%|процент)/;
+const MONTH_AFTER = /^\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)/;
 
 const pick = <T>(items: readonly T[], random: Random): T => items[Math.floor(random() * items.length)]!;
 
@@ -59,9 +64,17 @@ export function changeNumber(title: string, random: Random): string | null {
   const value = Number(text.replace(',', '.'));
   const isYear = !decimals && value >= 1900 && value <= 2099;
 
+  const after = title.slice(match.index + text.length);
+  const limit = MONTH_AFTER.test(after) ? 28 : SHARE_AFTER.test(after) && value <= 100 ? 100 : Infinity;
+  const similar = [value * 2, value * 3, value + 3, value + 7, value > 3 ? value / 2 : value + 5];
+  // near a limit there may be nothing bigger left, so smaller values join the choice
+  const fitting = [...similar, value - 3, value - 7, value / 3].filter(
+    (v) => v >= 1 && v <= limit && v.toFixed(decimals) !== value.toFixed(decimals),
+  );
+
   const replacement = isYear
     ? value + pick([-5, -3, -2, -1, 1, 2], random)
-    : pick([value * 2, value * 3, value + 3, value + 7, value > 3 ? value / 2 : value + 5], random);
+    : pick(limit === Infinity ? similar : fitting, random);
   const formatted = replacement.toFixed(decimals).replace('.', ',');
 
   return title.slice(0, match.index) + formatted + title.slice(match.index + text.length);

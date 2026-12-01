@@ -112,3 +112,40 @@ describe('changeNumber', () => {
     },
   );
 });
+
+describe('changeNumber on real headlines', () => {
+  const rolls = [0, 0.17, 0.34, 0.5, 0.67, 0.84, 0.999];
+  const changed = (title: string) => rolls.map((r) => changeNumber(title, () => r)!);
+
+  it.each(['Скидка 95 процентов', 'Скидка 95% на всё', 'Явка достигла 99,5%'])(
+    'keeps a share within a hundred: %s',
+    (title) => {
+      for (const result of changed(title)) {
+        expect(result).not.toBe(title);
+        const share = Number(/(\d+(?:,\d+)?)(?:%| процент)/.exec(result)![1]!.replace(',', '.'));
+        expect(share).toBeGreaterThan(0);
+        expect(share).toBeLessThanOrEqual(100);
+      }
+    },
+  );
+
+  it('keeps a day of the month a real day', () => {
+    for (const result of changed('Акции упали впервые с 29 октября')) {
+      const day = Number(/с (\d+) октября/.exec(result)![1]);
+      expect(day).not.toBe(29);
+      expect(day).toBeGreaterThanOrEqual(1);
+      expect(day).toBeLessThanOrEqual(28);
+    }
+  });
+
+  it.each(['Турпоток вырастет до 4,5-5 млн', 'Ждать 10–15 лет', 'Матч закончился 3:2'])(
+    'leaves ranges and scores alone: %s',
+    (title) => {
+      expect(changeNumber(title, () => 0.5)).toBeNull();
+    },
+  );
+
+  it('still changes a year after a spaced dash', () => {
+    expect(changeNumber('Чемпионат по плаванию - 2026', () => 0)).toBe('Чемпионат по плаванию - 2021');
+  });
+});
