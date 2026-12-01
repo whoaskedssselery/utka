@@ -28,7 +28,19 @@ const ENTITIES: Record<string, string> = {
   hellip: '…',
 };
 
-const parser = new Parser();
+// rss-parser keeps only the first enclosure by default, and it may be a video
+const parser = new Parser<object, { enclosures?: Enclosure[] }>({
+  customFields: { item: [['enclosure', 'enclosures', { keepArray: true }]] },
+});
+
+interface Enclosure {
+  $?: { url?: string; type?: string };
+}
+
+function pictureOf(enclosures: Enclosure[] = []): string | null {
+  const picture = enclosures.find((e) => e.$?.type?.startsWith('image/') ?? true);
+  return webUrl(picture?.$?.url);
+}
 
 /** Strips markup: the app shows plain text only. */
 function toText(html: string): string {
@@ -86,7 +98,7 @@ export async function parseFeed(xml: string, source: Source): Promise<ParsedNews
         summary: summary ? shorten(summary) : null,
         category: toCategory(source, sourceCategory),
         sourceCategory,
-        imageUrl: webUrl(item.enclosure?.url),
+        imageUrl: pictureOf(item.enclosures),
         publishedAt,
       },
     ];

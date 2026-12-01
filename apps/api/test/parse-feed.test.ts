@@ -85,6 +85,23 @@ describe('parseFeed', () => {
     expect(news!.summary!.endsWith('…')).toBe(true);
   });
 
+  it('does not take a video enclosure for a picture', async () => {
+    const xml = feed(
+      item(`<enclosure url="https://example.com/v.mp4" type="video/mp4" length="1"/>`),
+    );
+
+    expect((await parseFeed(xml, 'rbc'))[0]?.imageUrl).toBeNull();
+  });
+
+  it('takes the picture when it follows a video', async () => {
+    const xml = feed(
+      item(`<enclosure url="https://example.com/v.mp4" type="video/mp4" length="1"/>
+        <enclosure url="https://example.com/p.jpg" type="image/jpeg" length="1"/>`),
+    );
+
+    expect((await parseFeed(xml, 'rbc'))[0]?.imageUrl).toBe('https://example.com/p.jpg');
+  });
+
   it('rejects a document that is not a feed', async () => {
     await expect(parseFeed('<html>blocked</html>', 'rbc')).rejects.toThrow();
   });

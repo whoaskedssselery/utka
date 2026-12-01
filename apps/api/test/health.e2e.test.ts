@@ -79,6 +79,8 @@ describe('API basics', () => {
 
     expect(res.headers['content-security-policy']).toBeDefined();
     expect(res.headers['x-powered-by']).toBeUndefined();
+    // publishers' pictures are loaded straight from their servers
+    expect(res.headers['content-security-policy']).toContain("img-src 'self' data: https:");
   });
 
   it('publishes the OpenAPI document', async () => {
